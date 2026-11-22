@@ -1,4 +1,5 @@
 import { browser } from '$app/env';
+import { appState } from '#lib/stores/appState.svelte.js';
 import { settings } from '#lib/stores/settings.svelte.js';
 import { getVerseAudioSource, verseAudioUrl } from './audio';
 import type { QuranIndexKeeper } from './quran';
@@ -25,13 +26,40 @@ export class Player {
 	#ayahBufferCount: number = 0;
 	#cancelScheduleTimeout: () => void = () => {};
 	#state: number = 0;
-	#schedulePromise: Promise<void> = new Promise((resolve, reject) => resolve());
+	#schedulePromise: Promise<void> = new Promise((resolve) => resolve());
+	#hasActiveSession: boolean = false;
 
 	constructor(quranIndexKeeper: QuranIndexKeeper) {
 		this.#quranIndexKeeper = quranIndexKeeper;
 		if (browser) {
 			this.#audioContext = new AudioContext();
+			this.#restoreState();
 		}
+	}
+
+	#restoreState() {
+		const saved = appState.playback;
+		if (!saved || !this.#quranIndexKeeper.isValidAyah(saved.currentAyah)) return;
+		this.currentAyah = saved.currentAyah;
+		this.#startAyah =
+			saved.startAyah && this.#quranIndexKeeper.isValidAyah(saved.startAyah)
+				? saved.startAyah
+				: saved.currentAyah;
+		this.#endAyah =
+			saved.endAyah && this.#quranIndexKeeper.isValidAyah(saved.endAyah) ? saved.endAyah : null;
+		this.status = 'paused';
+	}
+
+	#persistState() {
+		if (!this.currentAyah) {
+			appState.setPlayback(null);
+			return;
+		}
+		appState.setPlayback({
+			currentAyah: this.currentAyah,
+			startAyah: this.#startAyah,
+			endAyah: this.#endAyah
+		});
 	}
 
 	async playSurah(surahIndex: number) {
@@ -42,19 +70,25 @@ export class Player {
 	}
 
 	async play(ayah: Ayah, lastAyah: Ayah | null = null) {
+		await this.#startPlayback(ayah, ayah, lastAyah);
+	}
+
+	async #startPlayback(currentAyah: Ayah, startAyah: Ayah, endAyah: Ayah | null) {
 		if (!this.#audioContext) return;
-		await this.stop();
-		this.#startAyah = ayah;
-		this.currentAyah = ayah;
-		this.#ayahToSchedule = ayah;
-        this.#endAyah = lastAyah;
+		await this.#stopInternal(false);
+		this.#startAyah = startAyah;
+		this.currentAyah = currentAyah;
+		this.#ayahToSchedule = currentAyah;
+		this.#endAyah = endAyah;
+		this.#hasActiveSession = true;
+		this.#persistState();
 
 		this.status = 'loading';
 		this.error = null;
 		this.#scheduledEndTime = 0;
 
 		this.notifyOnRecite(null, this.currentAyah);
-        this.playLoop(this.#state);
+		this.playLoop(this.#state);
 
 		await this.#audioContext.resume();
 		this.status = 'playing';
@@ -105,11 +139,13 @@ export class Player {
 			const nextAyah = this.nextInRange(this.currentAyah);
 			if (!nextAyah) {
 				this.status = 'idle';
+				this.#hasActiveSession = false;
 			}
 
 			this.notifyOnRecite(this.currentAyah, nextAyah);
 			this.currentAyah = nextAyah;
 			this.#ayahBufferCount -= 1;
+			this.#persistState();
 		}
 	}
 
@@ -132,14 +168,23 @@ export class Player {
 	}
 
 	async resume() {
+		if (!this.currentAyah) return;
+		if (!this.#hasActiveSession) {
+			await this.#startPlayback(
+				this.currentAyah,
+				this.#startAyah ?? this.currentAyah,
+				this.#endAyah
+			);
+			return;
+		}
 		this.status = 'loading';
 		await this.#audioContext?.resume();
 		this.status = 'playing';
 	}
 
 	toggle() {
-		if (this.status === 'playing') this.pause();
-		else void this.resume();
+		if (this.status === 'playing') void this.pause();
+		else if (this.currentAyah) void this.resume();
 	}
 
 	async next() {}
@@ -154,6 +199,10 @@ export class Player {
 	}
 
 	async stop() {
+		await this.#stopInternal(true);
+	}
+
+	async #stopInternal(clearPersisted: boolean) {
 		this.#state += 1;
 		await this.#schedulePromise;
 		this.#cancelScheduleTimeout();
@@ -167,7 +216,11 @@ export class Player {
 		this.#endAyah = null;
 		this.currentAyah = null;
 		this.#ayahToSchedule = null;
+		this.#hasActiveSession = false;
 		this.status = 'idle';
+		if (clearPersisted) {
+			appState.setPlayback(null);
+		}
 	}
 
 	private stopSources() {

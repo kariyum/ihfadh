@@ -60,7 +60,12 @@ class Settings {
 	}
 
 	#save() {
-		if (browser) localStorage.setItem(STORAGE_KEY, JSON.stringify(this.#state));
+		if (!browser) return;
+		try {
+			localStorage.setItem(STORAGE_KEY, JSON.stringify(this.#state));
+		} catch {
+			// Ignore storage quota or privacy mode errors
+		}
 	}
 }
 

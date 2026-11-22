@@ -1,5 +1,6 @@
 <script lang="ts">
 	import QuranPage from '#lib/components/QuranPage.svelte';
+	import { appState, clampPage, PAGE_COUNT } from '#lib/stores/appState.svelte.js';
 	import { goto } from '$app/navigation';
 	import { asset, resolve } from '$app/paths';
 	import { page } from '$app/state';
@@ -20,12 +21,15 @@
 	}
 
 	let pageNumber = $derived.by(() => {
-		const pageParam = page.url.searchParams.get('page') ?? '0';
-		const pageNumber = Number(pageParam);
-		if (isNaN(pageNumber)) {
-			return 0;
+		const pageParam = page.url.searchParams.get('page');
+		if (pageParam === null) {
+			return appState.lastPage - 1;
 		}
-		return pageNumber - 1;
+		const parsed = Number(pageParam);
+		if (isNaN(parsed)) {
+			return appState.lastPage - 1;
+		}
+		return clampPage(parsed) - 1;
 	});
 
 	$effect(() => {
@@ -37,7 +41,6 @@
 		});
 	});
 
-	const PAGE_COUNT = 604;
 	let pages: string[] = $state(new Array(PAGE_COUNT));
 	let pageElements: HTMLDivElement[] = $state([]);
 	let pageIndexInView: number = $state(untrack(() => pageNumber));
@@ -69,18 +72,19 @@
 	}
 
 	onMount(async () => {
-		if (pageNumber < 0) {
-			await goto(resolve('/quran?page=1'), { persistState: true });
+		const targetIndex = pageNumber;
+		pageElements[targetIndex]?.scrollIntoView({ behavior: 'instant' });
+		const targetPage = targetIndex + 1;
+		if (page.url.searchParams.get('page') !== String(targetPage)) {
+			await goto(resolve(`/quran?page=${targetPage}`), { persistState: true, replaceState: true });
 		}
-		if (pageNumber > PAGE_COUNT) {
-			await goto(resolve(`/quran?page=${PAGE_COUNT}`), { persistState: true });
-		}
-		pageElements[pageNumber]?.scrollIntoView({ behavior: 'instant' });
 	});
 
 	$effect(() => {
 		let index = pageIndexInView;
-		goto(resolve(`/quran?page=${index + 1}`), { persistState: true });
+		const oneBasedPage = index + 1;
+		appState.setLastPage(oneBasedPage);
+		goto(resolve(`/quran?page=${oneBasedPage}`), { persistState: true, replaceState: true });
 		untrack(() => {
 			fetchAround(index);
 		});

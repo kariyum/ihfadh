@@ -3,7 +3,7 @@
 	"short_name": "Ayah",
 	"description": "Read the Quran and listen to your favourite reciter, verse by verse.",
 	"id": "./",
-	"start_url": "./quran?page=1",
+	"start_url": "./quran",
 	"scope": "./",
 	"display": "standalone",
 	"orientation": "portrait",

@@ -59,24 +59,18 @@
 	<div class="player">
 		<div></div>
 		<div class="player-controls">
-				<button class="btn icon" onclick={() => player.previous()} aria-label="Previous verse">
-					<SkipBack />
-				</button>
-				<button
-					class="btn icon primary"
-					onclick={() => player.toggle()}
-					aria-label={player.status === 'playing' ? 'Pause' : 'Play'}
-					disabled={player.status === 'loading'}
-				>
-					{#if player.status == 'playing'}
-						<Pause />
-					{:else}
-						<Play />
-					{/if}
-				</button>
-				<button class="btn icon" onclick={() => player.next()} aria-label="Next verse">
-					<SkipForward />
-				</button>
+			<button
+				class="btn icon primary"
+				onclick={() => player.toggle()}
+				aria-label={player.status === 'playing' ? 'Pause' : 'Play'}
+				disabled={player.status === 'loading'}
+			>
+				{#if player.status == 'playing'}
+					<Pause />
+				{:else}
+					<Play />
+				{/if}
+			</button>
 		</div>
 		<div class="player-extras">
 			<button class="btn icon" onclick={() => player.stop()} aria-label="Stop">
@@ -162,7 +156,7 @@
 		right: 0;
 		bottom: 0;
 		display: grid;
-		grid-template-columns: 1fr auto 1fr;
+		grid-template-columns: minmax(0, calc(100% / 3)) auto minmax(0, calc(100% / 3));
 		gap: 0.4rem;
 		background: var(--surface);
 		border-top: 1px solid var(--border);
@@ -172,8 +166,9 @@
 
 	.player-controls {
 		display: flex;
-		gap: 1rem;
 		align-items: center;
+		justify-content: center;
+		gap: 0.5rem;
 	}
 
 	.player-extras {
@@ -181,8 +176,7 @@
 		flex-direction: row;
 		align-items: center;
 		justify-content: flex-end;
-		gap: 0.5rem;
-		padding-right: 0.5rem;
+		padding-right: 0.2rem;
 	}
 
 	.delay-wheel {

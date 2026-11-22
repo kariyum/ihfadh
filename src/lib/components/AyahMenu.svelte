@@ -1,18 +1,17 @@
 <script lang="ts">
 	import { player } from '#lib/quran/data.ts';
-	import type { Ayah } from '#lib/quran/types.ts';
+	import { appState } from '#lib/stores/appState.svelte.js';
 	import { ayahMenuState } from '#lib/stores/ayahmenu.svelte.ts';
 
-	let firstAyah: Ayah | null = $state(null);
-	let lastAyah: Ayah | null = $state(null);
-
 	const assignFirstAyah = () => {
-		if (ayahMenuState.selectedAyah) firstAyah = ayahMenuState.selectedAyah;
+		if (ayahMenuState.selectedAyah) appState.setMarkedStartAyah(ayahMenuState.selectedAyah);
 		ayahMenuState.hide();
 	};
 	const assignLastAyahAndPlay = () => {
-		if (ayahMenuState.selectedAyah) lastAyah = ayahMenuState.selectedAyah;
-		if (firstAyah) player.play(firstAyah, lastAyah);
+		const firstAyah = appState.markedStartAyah;
+		if (firstAyah && ayahMenuState.selectedAyah) {
+			player.play(firstAyah, ayahMenuState.selectedAyah);
+		}
 		ayahMenuState.hide();
 	};
 </script>

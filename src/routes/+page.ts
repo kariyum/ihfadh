@@ -1,4 +1,8 @@
+import { redirect } from '@sveltejs/kit';
+import { resolve } from '$app/paths';
+import { appState } from '#lib/stores/appState.svelte.js';
 import type { PageLoad } from './$types';
 
-// The surah list comes from the layout load, so there is nothing else to fetch here.
-export const load: PageLoad = ({ parent }) => parent();
+export const load: PageLoad = () => {
+	redirect(302, resolve(`/quran?page=${appState.lastPage}`));
+};

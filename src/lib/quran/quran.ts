@@ -19,6 +19,17 @@ export class QuranIndexKeeper {
 		return { surahIndex, index: this.#ayahCounts[surahIndex - 1] };
 	}
 
+	isValidAyah(ayah: Ayah): boolean {
+		return (
+			Number.isInteger(ayah.surahIndex) &&
+			ayah.surahIndex >= 1 &&
+			ayah.surahIndex <= this.#surahCount &&
+			Number.isInteger(ayah.index) &&
+			ayah.index >= 1 &&
+			ayah.index <= this.#ayahCounts[ayah.surahIndex - 1]
+		);
+	}
+
 	next(ayahIndex: Ayah): Ayah | null {
 		const atEndOfSurah = ayahIndex.index == this.#ayahCounts[ayahIndex.surahIndex - 1];
 		if (!atEndOfSurah) {
