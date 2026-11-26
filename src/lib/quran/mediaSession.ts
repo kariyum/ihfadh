@@ -80,6 +80,8 @@ export function syncMediaSession(
 		currentAyah: Ayah | null;
 		startAyah: Ayah | null;
 		endAyah: Ayah | null;
+		duration: number | null;
+		position: number;
 		status: PlayerStatus;
 		reciter: Reciter;
 		artwork: MediaSessionArtworkUrls;
@@ -89,11 +91,16 @@ export function syncMediaSession(
 		return;
 	}
 
-	const { currentAyah, startAyah, endAyah, status, reciter, artwork } = params;
+	const { currentAyah, startAyah, endAyah, duration, position, status, reciter, artwork } = params;
 
 	if (!currentAyah || status === 'idle') {
 		navigator.mediaSession.playbackState = 'none';
 		navigator.mediaSession.metadata = null;
+		try {
+			navigator.mediaSession.setPositionState?.();
+		} catch {
+			// Ignore if unsupported
+		}
 		return;
 	}
 
@@ -111,5 +118,17 @@ export function syncMediaSession(
 				{ src: artwork.icon512, sizes: '512x512', type: 'image/png' }
 			]
 		});
+	}
+
+	if (duration && Number.isFinite(duration) && duration > 0) {
+		try {
+			navigator.mediaSession.setPositionState?.({
+				duration,
+				playbackRate: 1,
+				position: Math.min(duration, Math.max(0, position))
+			});
+		} catch {
+			// Ignore if unsupported
+		}
 	}
 }

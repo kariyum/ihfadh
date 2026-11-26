@@ -34,6 +34,8 @@
 			currentAyah: player.currentAyah,
 			startAyah: player.startAyah,
 			endAyah: player.endAyah,
+			duration: player.currentAyahDuration,
+			position: player.currentAyahPosition,
 			status: player.status,
 			reciter: settings.reciter,
 			artwork: {

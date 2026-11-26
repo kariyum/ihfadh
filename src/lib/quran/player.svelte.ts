@@ -13,6 +13,7 @@ export class Player {
 	status = $state<PlayerStatus>('idle');
 
 	currentAyah = $state<Ayah | null>(null);
+	currentAyahDuration = $state<number | null>(null);
 	#startAyah = $state<Ayah | null>(null);
 	#endAyah = $state<Ayah | null>(null);
 
@@ -27,6 +28,8 @@ export class Player {
 	#audioContext: AudioContext | null = null;
 	#silentAudio: SilentAudioKeeper | null = null;
 	#sources: AudioBufferSourceNode[] = [];
+	#scheduledDurations: number[] = [];
+	#currentAyahStartTime: number = 0;
 	#scheduledEndTime: number = 0;
 	#pendingGap: number = 0;
 	#quranIndexKeeper: QuranIndexKeeper;
@@ -88,6 +91,12 @@ export class Player {
 		await this.#startPlayback(ayah, ayah, lastAyah);
 	}
 
+	get currentAyahPosition(): number {
+		if (!this.#audioContext || !this.currentAyahDuration) return 0;
+		const elapsed = this.#audioContext.currentTime - this.#currentAyahStartTime;
+		return Math.min(this.currentAyahDuration, Math.max(0, elapsed));
+	}
+
 	async #startPlayback(currentAyah: Ayah, startAyah: Ayah, endAyah: Ayah | null) {
 		if (!this.#audioContext) return;
 		this.#silentAudio?.play();
@@ -147,6 +156,11 @@ export class Player {
 			this.#pendingGap = 0;
 			source.start(startTime);
 			this.#sources.push(source);
+			this.#scheduledDurations.push(source.buffer.duration);
+			if (this.#scheduledDurations.length === 1) {
+				this.#currentAyahStartTime = startTime;
+				this.currentAyahDuration = source.buffer.duration;
+			}
 			this.#scheduledEndTime = startTime + source.buffer.duration - 0.08;
 			const wrapped = !!this.#endAyah && this.sameAyah(this.#ayahToSchedule, this.#endAyah);
 			this.#ayahToSchedule = this.nextInRange(this.#ayahToSchedule);
@@ -160,10 +174,15 @@ export class Player {
 	private onVerseEnd() {
 		if (this.currentAyah) {
 			const nextAyah = this.nextInRange(this.currentAyah);
+			this.#scheduledDurations.shift();
 			if (!nextAyah) {
 				this.status = 'idle';
 				this.#hasActiveSession = false;
+				this.currentAyahDuration = null;
 				this.#silentAudio?.pause();
+			} else {
+				this.#currentAyahStartTime = this.#audioContext?.currentTime ?? 0;
+				this.currentAyahDuration = this.#scheduledDurations[0] ?? null;
 			}
 
 			this.notifyOnRecite(this.currentAyah, nextAyah);
@@ -259,6 +278,9 @@ export class Player {
 		this.stopSources();
 		this.notifyOnRecite(this.currentAyah, null);
 		this.#sources = [];
+		this.#scheduledDurations = [];
+		this.#currentAyahStartTime = 0;
+		this.currentAyahDuration = null;
 		this.#ayahBufferCount = 0;
 		this.#scheduledEndTime = 0;
 		this.#pendingGap = 0;

@@ -1,7 +1,7 @@
 /**
  * Builds a valid 16-bit mono PCM WAV buffer containing pure silence.
  * Duration defaults to 10s so Android Chrome's Media Session (>5s threshold)
- * and iOS Safari's Now Playing / background audio session stay active.
+ * and iOS Safari's Now Playing / background audio session stay active when minimized.
  */
 export function createSilentWavBuffer(durationSeconds = 10, sampleRate = 8000): ArrayBuffer {
 	const numChannels = 1;
@@ -22,24 +22,23 @@ export function createSilentWavBuffer(durationSeconds = 10, sampleRate = 8000): 
 	view.setUint32(4, 36 + dataSize, true);
 	writeAscii(8, 'WAVE');
 	writeAscii(12, 'fmt ');
-	view.setUint32(16, 16, true); // PCM header size
-	view.setUint16(20, 1, true); // PCM format
+	view.setUint32(16, 16, true);
+	view.setUint16(20, 1, true);
 	view.setUint16(22, numChannels, true);
 	view.setUint32(24, sampleRate, true);
-	view.setUint32(28, sampleRate * numChannels * bytesPerSample, true); // byte rate
-	view.setUint16(32, numChannels * bytesPerSample, true); // block align
+	view.setUint32(28, sampleRate * numChannels * bytesPerSample, true);
+	view.setUint16(32, numChannels * bytesPerSample, true);
 	view.setUint16(34, bitsPerSample, true);
 	writeAscii(36, 'data');
 	view.setUint32(40, dataSize, true);
-	// Remaining bytes are already zero-filled (16-bit signed PCM silence)
 
 	return buffer;
 }
 
 /**
  * Companion looping silent <audio> element that keeps an active HTMLMediaElement
- * session alive alongside Web Audio API playback for Android/iOS lock-screen
- * Media Session controls and background audio.
+ * session alive alongside Web Audio API playback so Android Chrome and iOS Safari
+ * show lock-screen / notification controls even when minimized.
  */
 export class SilentAudioKeeper {
 	#audio: HTMLAudioElement | null = null;
@@ -79,8 +78,7 @@ export class SilentAudioKeeper {
 	play() {
 		this.#wanted = true;
 		const audio = this.#ensureAudio();
-		if (!audio) return;
-		if (!audio.paused) return;
+		if (!audio || !audio.paused) return;
 		void audio.play().catch(() => {
 			// Ignore autoplay rejection if triggered outside a user gesture
 		});
