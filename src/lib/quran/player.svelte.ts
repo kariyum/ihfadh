@@ -3,6 +3,7 @@ import { appState } from '#lib/stores/appState.svelte.js';
 import { settings } from '#lib/stores/settings.svelte.js';
 import { getVerseAudioSource, verseAudioUrl } from './audio';
 import type { QuranIndexKeeper } from './quran';
+import { SilentAudioKeeper } from './silentAudio';
 import type { Ayah } from './types';
 
 export type PlayerStatus = 'idle' | 'loading' | 'playing' | 'paused';
@@ -13,9 +14,18 @@ export class Player {
 
 	currentAyah = $state<Ayah | null>(null);
 	#startAyah = $state<Ayah | null>(null);
-    #endAyah = $state<Ayah | null>(null);
+	#endAyah = $state<Ayah | null>(null);
+
+	get startAyah() {
+		return this.#startAyah;
+	}
+
+	get endAyah() {
+		return this.#endAyah;
+	}
 
 	#audioContext: AudioContext | null = null;
+	#silentAudio: SilentAudioKeeper | null = null;
 	#sources: AudioBufferSourceNode[] = [];
 	#scheduledEndTime: number = 0;
 	#pendingGap: number = 0;
@@ -33,6 +43,11 @@ export class Player {
 		this.#quranIndexKeeper = quranIndexKeeper;
 		if (browser) {
 			this.#audioContext = new AudioContext();
+			this.#silentAudio = new SilentAudioKeeper(() => {
+				if (this.status === 'playing' || this.status === 'loading') {
+					void this.pause();
+				}
+			});
 			this.#restoreState();
 		}
 	}
@@ -75,6 +90,7 @@ export class Player {
 
 	async #startPlayback(currentAyah: Ayah, startAyah: Ayah, endAyah: Ayah | null) {
 		if (!this.#audioContext) return;
+		this.#silentAudio?.play();
 		await this.#stopInternal(false);
 		this.#startAyah = startAyah;
 		this.currentAyah = currentAyah;
@@ -103,6 +119,13 @@ export class Player {
 			return this.#startAyah;
 		}
 		return this.#quranIndexKeeper.next(ayah);
+	}
+
+	private previousInRange(ayah: Ayah): Ayah | null {
+		if (this.#endAyah && this.#startAyah && this.sameAyah(ayah, this.#startAyah)) {
+			return this.#endAyah;
+		}
+		return this.#quranIndexKeeper.previous(ayah);
 	}
 
 	private notifyOnRecite(currentAyah: Ayah | null, nextAyah: Ayah | null) {
@@ -140,6 +163,7 @@ export class Player {
 			if (!nextAyah) {
 				this.status = 'idle';
 				this.#hasActiveSession = false;
+				this.#silentAudio?.pause();
 			}
 
 			this.notifyOnRecite(this.currentAyah, nextAyah);
@@ -163,12 +187,14 @@ export class Player {
 	}
 
 	async pause() {
+		this.#silentAudio?.pause();
 		await this.#audioContext?.suspend();
 		this.status = 'paused';
 	}
 
 	async resume() {
 		if (!this.currentAyah) return;
+		this.#silentAudio?.play();
 		if (!this.#hasActiveSession) {
 			await this.#startPlayback(
 				this.currentAyah,
@@ -187,9 +213,33 @@ export class Player {
 		else if (this.currentAyah) void this.resume();
 	}
 
-	async next() {}
+	async next() {
+		if (!this.currentAyah) return;
+		const target = this.nextInRange(this.currentAyah);
+		if (!target) return;
+		await this.#jumpToAyah(target);
+	}
 
-	async previous() {}
+	async previous() {
+		if (!this.currentAyah) return;
+		const target = this.previousInRange(this.currentAyah);
+		if (!target) return;
+		await this.#jumpToAyah(target);
+	}
+
+	async #jumpToAyah(target: Ayah) {
+		const startAyah = this.#startAyah ?? target;
+		const endAyah = this.#endAyah;
+		if (this.status === 'playing' || this.status === 'loading') {
+			await this.#startPlayback(target, startAyah, endAyah);
+			return;
+		}
+		const previous = this.currentAyah;
+		this.currentAyah = target;
+		this.#hasActiveSession = false;
+		this.notifyOnRecite(previous, target);
+		this.#persistState();
+	}
 
 	onRecite(handler: (previous: Ayah | null, next: Ayah | null) => void): () => void {
 		this.#onReciteHandlers.push(handler);
@@ -219,6 +269,7 @@ export class Player {
 		this.#hasActiveSession = false;
 		this.status = 'idle';
 		if (clearPersisted) {
+			this.#silentAudio?.pause();
 			appState.setPlayback(null);
 		}
 	}

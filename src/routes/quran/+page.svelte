@@ -1,6 +1,8 @@
 <script lang="ts">
 	import QuranPage from '#lib/components/QuranPage.svelte';
+	import { player, quranIndexKeeper } from '#lib/quran/data.js';
 	import { appState, clampPage, PAGE_COUNT } from '#lib/stores/appState.svelte.js';
+	import { settings } from '#lib/stores/settings.svelte.js';
 	import { goto } from '$app/navigation';
 	import { asset, resolve } from '$app/paths';
 	import { page } from '$app/state';
@@ -8,7 +10,9 @@
 
 	async function fetchQuranPage(page: number) {
 		const pageNumber = (page + 1).toString().padStart(3, '0');
-		const res = await fetch(asset(`/hafs-svg/svg/${pageNumber}.svg` as Parameters<typeof asset>[0]));
+		const res = await fetch(
+			asset(`/hafs-svg/svg/${pageNumber}.svg` as Parameters<typeof asset>[0])
+		);
 
 		if (!res.ok) {
 			console.error(`SVG icon "${pageNumber}" not found`);
@@ -71,13 +75,25 @@
 		};
 	}
 
-	onMount(async () => {
+	onMount(() => {
 		const targetIndex = pageNumber;
 		pageElements[targetIndex]?.scrollIntoView({ behavior: 'instant' });
 		const targetPage = targetIndex + 1;
 		if (page.url.searchParams.get('page') !== String(targetPage)) {
-			await goto(resolve(`/quran?page=${targetPage}`), { persistState: true, replaceState: true });
+			void goto(resolve(`/quran?page=${targetPage}`), { persistState: true, replaceState: true });
 		}
+
+		const unsubscribeRecite = player.onRecite((_previousAyah, nextAyah) => {
+			if (!nextAyah || !settings.autoPageTurn) return;
+			const ayahPageIndex = quranIndexKeeper.pageForAyah(nextAyah) - 1;
+			if (ayahPageIndex === pageIndexInView) return;
+
+			fetchAround(ayahPageIndex);
+			const behavior = Math.abs(ayahPageIndex - pageIndexInView) === 1 ? 'smooth' : 'instant';
+			pageElements[ayahPageIndex]?.scrollIntoView({ behavior });
+		});
+
+		return unsubscribeRecite;
 	});
 
 	$effect(() => {

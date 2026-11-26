@@ -6,16 +6,48 @@
 	import { page } from '$app/state';
 	import type { LayoutProps } from './$types';
 	import SurahsMenu from '#lib/components/SurahsMenu.svelte';
-	import { player } from '#lib/quran/data.js';
+	import { player, quranIndexKeeper } from '#lib/quran/data.js';
+	import { registerMediaSessionHandlers, syncMediaSession } from '#lib/quran/mediaSession.js';
+	import { ScreenWakeLock } from '#lib/pwa/wakeLock.js';
 	import { goto } from '$app/navigation';
-	import { Menu, Pause, Play, SkipBack, SkipForward, Square } from '@lucide/svelte';
+	import { Menu, Pause, Play, Square } from '@lucide/svelte';
 	import AyahMenu from '#lib/components/AyahMenu.svelte';
 	import OptionsWheel from '#lib/components/OptionsWheel.svelte';
 	import { settings } from '#lib/stores/settings.svelte.js';
+	import { onMount } from 'svelte';
 
 	const delays = [3, 2.5, 2, 1.5, 1, 0.5, 0];
+	const wakeLock = new ScreenWakeLock();
 
 	let { children }: LayoutProps = $props();
+
+	onMount(() => {
+		const unregisterMediaSession = registerMediaSessionHandlers(player);
+		return () => {
+			unregisterMediaSession();
+			void wakeLock.release();
+		};
+	});
+
+	$effect(() => {
+		syncMediaSession(quranIndexKeeper, {
+			currentAyah: player.currentAyah,
+			startAyah: player.startAyah,
+			endAyah: player.endAyah,
+			status: player.status,
+			reciter: settings.reciter,
+			artwork: {
+				icon192: asset('icons/icon-192.png'),
+				icon512: asset('icons/icon-512.png')
+			}
+		});
+	});
+
+	$effect(() => {
+		const isReading = page.url.pathname.includes('/quran');
+		const isReciting = player.status === 'playing' || player.status === 'loading';
+		wakeLock.setActive(settings.keepScreenAwake && (isReading || isReciting));
+	});
 </script>
 
 <svelte:head>

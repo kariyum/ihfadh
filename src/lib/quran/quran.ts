@@ -1,14 +1,45 @@
-import type { Ayah, SurahIndex } from './types';
+import type { Ayah, PageStart, SurahIndex } from './types';
+
+function compareAyah(aSurah: number, aAyah: number, bSurah: number, bAyah: number): number {
+	if (aSurah !== bSurah) return aSurah - bSurah;
+	return aAyah - bAyah;
+}
 
 export class QuranIndexKeeper {
 	#surahCount: number;
+	#surahs: SurahIndex[];
 	#ayahCounts: number[];
+	#pageStarts: PageStart[];
 
-	constructor(surahIndexes: SurahIndex[]) {
-		this.#surahCount = surahIndexes.length;
-		this.#ayahCounts = surahIndexes
-			.toSorted((a, b) => a.number - b.number)
-			.map((surahIndex) => surahIndex.ayahCount);
+	constructor(surahIndexes: SurahIndex[], pageStarts: PageStart[] = []) {
+		this.#surahs = surahIndexes.toSorted((a, b) => a.number - b.number);
+		this.#surahCount = this.#surahs.length;
+		this.#ayahCounts = this.#surahs.map((surahIndex) => surahIndex.ayahCount);
+		this.#pageStarts = pageStarts;
+	}
+
+	getSurah(surahIndex: number): SurahIndex | undefined {
+		return this.#surahs[surahIndex - 1];
+	}
+
+	pageForAyah(ayah: Ayah): number {
+		if (this.#pageStarts.length === 0) {
+			return this.getSurah(ayah.surahIndex)?.pageNumber ?? 1;
+		}
+		let lo = 0;
+		let hi = this.#pageStarts.length - 1;
+		let result = 0;
+		while (lo <= hi) {
+			const mid = (lo + hi) >>> 1;
+			const [startSurah, startAyah] = this.#pageStarts[mid];
+			if (compareAyah(startSurah, startAyah, ayah.surahIndex, ayah.index) <= 0) {
+				result = mid;
+				lo = mid + 1;
+			} else {
+				hi = mid - 1;
+			}
+		}
+		return result + 1;
 	}
 
 	firstAyahOfSurah(surahIndex: number): Ayah {

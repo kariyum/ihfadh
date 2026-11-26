@@ -18,12 +18,15 @@ export type Reciter = {
 export type SurahIndex = {
 	number: number;
 	nameArabic: string;
-    ayahCount: number;
-    juzNumber: number;
-    pageNumber: number
+	nameEnglish?: string;
+	ayahCount: number;
+	juzNumber: number;
+	pageNumber: number;
 };
 
 export type Ayah = {
-    surahIndex: number;
-    index: number;
-}
+	surahIndex: number;
+	index: number;
+};
+
+export type PageStart = [surahIndex: number, ayahIndex: number];

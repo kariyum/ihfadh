@@ -8,12 +8,16 @@ type StoredSettings = {
 	reciterId: ReciterId;
 	autoContinue: boolean;
 	loopDelay: number; // seconds between replays
+	keepScreenAwake: boolean;
+	autoPageTurn: boolean;
 };
 
 const defaults: StoredSettings = {
 	reciterId: 'sudais',
 	autoContinue: true,
-	loopDelay: 0
+	loopDelay: 0,
+	keepScreenAwake: true,
+	autoPageTurn: true
 };
 
 function load(): StoredSettings {
@@ -44,8 +48,26 @@ class Settings {
 		return this.#state.loopDelay;
 	}
 
+	get keepScreenAwake() {
+		return this.#state.keepScreenAwake;
+	}
+
+	get autoPageTurn() {
+		return this.#state.autoPageTurn;
+	}
+
 	setLoopDelay(seconds: number) {
 		this.#state.loopDelay = Math.max(0, Number.isFinite(seconds) ? seconds : 0);
+		this.#save();
+	}
+
+	setKeepScreenAwake(value: boolean) {
+		this.#state.keepScreenAwake = value;
+		this.#save();
+	}
+
+	setAutoPageTurn(value: boolean) {
+		this.#state.autoPageTurn = value;
 		this.#save();
 	}
 

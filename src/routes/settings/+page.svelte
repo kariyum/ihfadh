@@ -30,14 +30,32 @@
 
 <section>
 	<h2>Playback</h2>
-	<label class="toggle">
-		<input
-			type="checkbox"
-			checked={settings.autoContinue}
-			onchange={(event) => settings.setAutoContinue(event.currentTarget.checked)}
-		/>
-		<span>Continue to the next surah when one finishes</span>
-	</label>
+	<div class="options">
+		<label class="toggle">
+			<input
+				type="checkbox"
+				checked={settings.autoContinue}
+				onchange={(event) => settings.setAutoContinue(event.currentTarget.checked)}
+			/>
+			<span>Continue to the next surah when one finishes</span>
+		</label>
+		<label class="toggle">
+			<input
+				type="checkbox"
+				checked={settings.autoPageTurn}
+				onchange={(event) => settings.setAutoPageTurn(event.currentTarget.checked)}
+			/>
+			<span>Automatically turn pages as recitation progresses</span>
+		</label>
+		<label class="toggle">
+			<input
+				type="checkbox"
+				checked={settings.keepScreenAwake}
+				onchange={(event) => settings.setKeepScreenAwake(event.currentTarget.checked)}
+			/>
+			<span>Keep screen awake while reading or reciting</span>
+		</label>
+	</div>
 </section>
 
 <style>
