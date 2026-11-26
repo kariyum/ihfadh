@@ -10,7 +10,7 @@
 	import { registerMediaSessionHandlers, syncMediaSession } from '#lib/quran/mediaSession.js';
 	import { ScreenWakeLock } from '#lib/pwa/wakeLock.js';
 	import { goto } from '$app/navigation';
-	import { Menu, Pause, Play, Square } from '@lucide/svelte';
+	import { Menu, Pause, Play, SkipBack, SkipForward, Square } from '@lucide/svelte';
 	import AyahMenu from '#lib/components/AyahMenu.svelte';
 	import OptionsWheel from '#lib/components/OptionsWheel.svelte';
 	import { settings } from '#lib/stores/settings.svelte.js';
@@ -92,6 +92,14 @@
 		<div></div>
 		<div class="player-controls">
 			<button
+				class="btn icon"
+				onclick={() => player.previous()}
+				aria-label="Previous verse"
+				disabled={!player.currentAyah || player.status === 'loading'}
+			>
+				<SkipBack />
+			</button>
+			<button
 				class="btn icon primary"
 				onclick={() => player.toggle()}
 				aria-label={player.status === 'playing' ? 'Pause' : 'Play'}
@@ -102,6 +110,14 @@
 				{:else}
 					<Play />
 				{/if}
+			</button>
+			<button
+				class="btn icon"
+				onclick={() => player.next()}
+				aria-label="Next verse"
+				disabled={!player.currentAyah || player.status === 'loading'}
+			>
+				<SkipForward />
 			</button>
 		</div>
 		<div class="player-extras">
