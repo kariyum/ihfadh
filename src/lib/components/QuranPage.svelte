@@ -91,18 +91,16 @@
 <style>
 	:global(.ayahPolygon) {
 		cursor: pointer;
-		fill: #f9f05f;
+		fill: var(--ayah-highlight);
 		fill-opacity: 0;
 	}
 	:global(.ayahPolygon[aria-pressed='true']) {
-		fill-opacity: 0.15;
+		fill-opacity: var(--ayah-highlight-opacity);
 	}
 	.svg {
 		width: 100%;
 		height: auto;
 		scale: 1;
-	}
-	.svg {
-		color: #fff; /* TODO refactor into .dark and .light classes for svg */
+		color: var(--quran-text);
 	}
 </style>

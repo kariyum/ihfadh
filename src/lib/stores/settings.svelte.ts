@@ -4,12 +4,15 @@ import type { ReciterId } from '#lib/quran/types.js';
 
 const STORAGE_KEY = 'ayah-settings';
 
+export type Theme = 'system' | 'light' | 'dark';
+
 type StoredSettings = {
 	reciterId: ReciterId;
 	autoContinue: boolean;
 	loopDelay: number; // seconds between replays
 	keepScreenAwake: boolean;
 	autoPageTurn: boolean;
+	theme: Theme;
 };
 
 const defaults: StoredSettings = {
@@ -17,13 +20,23 @@ const defaults: StoredSettings = {
 	autoContinue: true,
 	loopDelay: 0,
 	keepScreenAwake: true,
-	autoPageTurn: true
+	autoPageTurn: true,
+	theme: 'system'
 };
+
+function isTheme(value: unknown): value is Theme {
+	return value === 'system' || value === 'light' || value === 'dark';
+}
 
 function load(): StoredSettings {
 	if (!browser) return defaults;
 	try {
-		return { ...defaults, ...JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}') };
+		const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}') as Partial<StoredSettings>;
+		return {
+			...defaults,
+			...parsed,
+			theme: isTheme(parsed.theme) ? parsed.theme : defaults.theme
+		};
 	} catch {
 		return defaults;
 	}
@@ -54,6 +67,15 @@ class Settings {
 
 	get autoPageTurn() {
 		return this.#state.autoPageTurn;
+	}
+
+	get theme() {
+		return this.#state.theme;
+	}
+
+	setTheme(theme: Theme) {
+		this.#state.theme = theme;
+		this.#save();
 	}
 
 	setLoopDelay(seconds: number) {

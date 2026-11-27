@@ -1,12 +1,15 @@
 :root {
-	--bg: #fbf8f1;
-	--surface: #ffffff;
+	--bg: #ffffff;
+	--surface: #f8f9fa;
 	--text: #1f2421;
-	--muted: #6b7470;
-	--border: #e4ded0;
+	--quran-text: #111412;
+	--muted: #5c6661;
+	--border: #e2e6e3;
 	--accent: #1d5c48;
 	--accent-soft: #e3efe9;
-	--gold: #b8922e;
+	--gold: #a68224;
+	--ayah-highlight: #e5b82e;
+	--ayah-highlight-opacity: 0.28;
 	color-scheme: light dark;
 	-webkit-tap-highlight-color: transparent;
 	-webkit-user-select: none;
@@ -14,16 +17,38 @@
 }
 
 @media (prefers-color-scheme: dark) {
-	:root {
+	:root:not([data-theme='light']) {
 		--bg: #14171a;
 		--surface: #1d2226;
 		--text: #e8e6e1;
+		--quran-text: #ffffff;
 		--muted: #9aa39e;
 		--border: #2f363b;
 		--accent: #6fc1a2;
 		--accent-soft: #223a31;
 		--gold: #d9b65a;
+		--ayah-highlight: #f9f05f;
+		--ayah-highlight-opacity: 0.15;
 	}
+}
+
+:root[data-theme='light'] {
+	color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+	--bg: #14171a;
+	--surface: #1d2226;
+	--text: #e8e6e1;
+	--quran-text: #ffffff;
+	--muted: #9aa39e;
+	--border: #2f363b;
+	--accent: #6fc1a2;
+	--accent-soft: #223a31;
+	--gold: #d9b65a;
+	--ayah-highlight: #f9f05f;
+	--ayah-highlight-opacity: 0.15;
+	color-scheme: dark;
 }
 
 * {

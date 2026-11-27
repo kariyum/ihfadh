@@ -6,11 +6,12 @@
 	import { page } from '$app/state';
 	import type { LayoutProps } from './$types';
 	import SurahsMenu from '#lib/components/SurahsMenu.svelte';
+	import QuranSearch from '#lib/components/QuranSearch.svelte';
 	import { player, quranIndexKeeper } from '#lib/quran/data.js';
 	import { registerMediaSessionHandlers, syncMediaSession } from '#lib/quran/mediaSession.js';
 	import { ScreenWakeLock } from '#lib/pwa/wakeLock.js';
 	import { goto } from '$app/navigation';
-	import { Menu, Pause, Play, SkipBack, SkipForward, Square } from '@lucide/svelte';
+	import { Menu, Pause, Play, Search, SkipBack, SkipForward, Square } from '@lucide/svelte';
 	import AyahMenu from '#lib/components/AyahMenu.svelte';
 	import OptionsWheel from '#lib/components/OptionsWheel.svelte';
 	import { settings } from '#lib/stores/settings.svelte.js';
@@ -20,13 +21,35 @@
 	const wakeLock = new ScreenWakeLock();
 
 	let { children }: LayoutProps = $props();
+	let prefersDark = $state(
+		typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches
+	);
+
+	const resolvedTheme = $derived(
+		settings.theme === 'system' ? (prefersDark ? 'dark' : 'light') : settings.theme
+	);
+	const themeColor = $derived(resolvedTheme === 'dark' ? '#1d2226' : '#f8f9fa');
 
 	onMount(() => {
 		const unregisterMediaSession = registerMediaSessionHandlers(player);
+		const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+		const handleColorSchemeChange = (event: MediaQueryListEvent) => {
+			prefersDark = event.matches;
+		};
+		mediaQuery.addEventListener('change', handleColorSchemeChange);
 		return () => {
+			mediaQuery.removeEventListener('change', handleColorSchemeChange);
 			unregisterMediaSession();
 			void wakeLock.release();
 		};
+	});
+
+	$effect(() => {
+		if (settings.theme === 'system') {
+			delete document.documentElement.dataset.theme;
+		} else {
+			document.documentElement.dataset.theme = settings.theme;
+		}
 	});
 
 	$effect(() => {
@@ -55,7 +78,7 @@
 <svelte:head>
 	<link rel="icon" href={favicon} />
 	<link rel="manifest" href={asset('/manifest.webmanifest')} />
-	<meta name="theme-color" content="#1d2226" />
+	<meta name="theme-color" content={themeColor} />
 </svelte:head>
 
 <header class="topbar">
@@ -69,6 +92,17 @@
 		>
 		<button
 			class="menu-btn"
+			aria-label="Search surahs and verses"
+			onclick={() => {
+				goto('', {
+					state: { showQuranSearch: true },
+					shallow: true
+				});
+			}}><Search size="22" /></button
+		>
+		<button
+			class="menu-btn"
+			aria-label="Surahs menu"
 			onclick={() => {
 				goto('', {
 					state: { showSurahPicker: true },
@@ -82,6 +116,8 @@
 <div class="surah-menu" style:--show={page.state.showSurahPicker ? 'block' : 'none'}>
 	<SurahsMenu></SurahsMenu>
 </div>
+
+<QuranSearch open={Boolean(page.state.showQuranSearch)} />
 
 <main>
 	{@render children()}
@@ -179,6 +215,7 @@
 
 	nav {
 		display: flex;
+		align-items: center;
 		gap: 1rem;
 	}
 
