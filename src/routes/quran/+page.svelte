@@ -15,10 +15,13 @@
 		);
 
 		if (!res.ok) {
-			console.error(`SVG icon "${pageNumber}" not found`);
+			throw new Error(`SVG icon "${pageNumber}" not found (${res.status})`);
 		}
 
 		let svgContent = await res.text();
+		if (!svgContent.includes('<svg')) {
+			throw new Error(`Invalid SVG content for page "${pageNumber}"`);
+		}
 		svgContent = svgContent.replace(/fill="[^"]*"/g, 'fill="currentColor"'); // TODO pre-process them instead
 
 		return svgContent;
@@ -93,7 +96,22 @@
 			pageElements[ayahPageIndex]?.scrollIntoView({ behavior });
 		});
 
-		return unsubscribeRecite;
+		const handleResume = () => {
+			if (document.visibilityState === 'visible') {
+				void fetchAround(pageIndexInView);
+			}
+		};
+		const handleOnline = () => {
+			void fetchAround(pageIndexInView);
+		};
+		document.addEventListener('visibilitychange', handleResume);
+		window.addEventListener('online', handleOnline);
+
+		return () => {
+			unsubscribeRecite();
+			document.removeEventListener('visibilitychange', handleResume);
+			window.removeEventListener('online', handleOnline);
+		};
 	});
 
 	$effect(() => {
@@ -112,15 +130,26 @@
 		return;
 	}
 
+	const inFlightPages: Record<number, boolean> = {};
+
 	function fetchAndAssignPage(pageIndex: number) {
 		if (
 			0 <= pageIndex &&
 			pageIndex < PAGE_COUNT &&
-			(!pages[pageIndex] || pages[pageIndex].length == 0)
+			(!pages[pageIndex] || pages[pageIndex].length == 0) &&
+			!inFlightPages[pageIndex]
 		) {
-			fetchQuranPage(pageIndex).then((value) => {
-				pages[pageIndex] = value;
-			});
+			inFlightPages[pageIndex] = true;
+			fetchQuranPage(pageIndex)
+				.then((value) => {
+					pages[pageIndex] = value;
+				})
+				.catch((error) => {
+					console.error(error);
+				})
+				.finally(() => {
+					delete inFlightPages[pageIndex];
+				});
 		}
 	}
 
