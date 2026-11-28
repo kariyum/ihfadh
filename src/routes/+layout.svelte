@@ -36,7 +36,7 @@
 	const resolvedTheme = $derived(
 		settings.theme === 'system' ? (prefersDark ? 'dark' : 'light') : settings.theme
 	);
-	const themeColor = $derived(resolvedTheme === 'dark' ? '#1d2226' : '#f8f9fa');
+	const themeColor = $derived(resolvedTheme === 'dark' ? '#1d2226' : '#efe7d6');
 
 	onMount(() => {
 		const unregisterMediaSession = registerMediaSessionHandlers(player);

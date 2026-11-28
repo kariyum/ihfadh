@@ -1,15 +1,15 @@
 :root {
 	color-scheme: light dark;
-	--bg: light-dark(#ffffff, #14171a);
-	--surface: light-dark(#f8f9fa, #1d2226);
-	--text: light-dark(#1f2421, #e8e6e1);
-	--quran-text: light-dark(#111412, #ffffff);
-	--muted: light-dark(#5c6661, #9aa39e);
-	--border: light-dark(#e2e6e3, #2f363b);
-	--accent: light-dark(#1d5c48, #d9b65a);
-	--accent-soft: light-dark(#e3efe9, #2e281a);
-	--gold: light-dark(#a68224, #d9b65a);
-	--ayah-highlight: light-dark(rgb(229 184 46 / 0.28), rgb(249 240 95 / 0.15));
+	--bg: light-dark(#f6f0e2, #14171a);
+	--surface: light-dark(#efe7d6, #1d2226);
+	--text: light-dark(#2c261e, #e8e6e1);
+	--quran-text: light-dark(#1f1a14, #ffffff);
+	--muted: light-dark(#6e6456, #9aa39e);
+	--border: light-dark(#ddd3be, #2f363b);
+	--accent: light-dark(#835c14, #d9b65a);
+	--accent-soft: light-dark(#ebe0c5, #2e281a);
+	--gold: light-dark(#946b1a, #d9b65a);
+	--ayah-highlight: light-dark(rgb(212 162 42 / 0.24), rgb(249 240 95 / 0.15));
 	-webkit-tap-highlight-color: transparent;
 	-webkit-user-select: none;
 	-webkit-touch-callout: none;

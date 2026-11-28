@@ -16,7 +16,7 @@
 	const themes: { id: Theme; label: string; icon: LucideIcon }[] = [
 		{ id: 'system', label: 'System', icon: SunMoon },
 		{ id: 'dark', label: 'Dark', icon: Moon },
-		{ id: 'light', label: 'White', icon: Sun }
+		{ id: 'light', label: 'Cream', icon: Sun }
 	];
 
 	$effect(() => {
@@ -96,9 +96,6 @@
 						</label>
 					{/each}
 				</div>
-				<p class="muted">
-					Audio for each verse is saved on your device the first time you play it.
-				</p>
 			</section>
 
 			<section>
@@ -171,7 +168,8 @@
 	}
 
 	h2 {
-		font-size: 1.1rem;
+		font-size: 1rem;
+		font-weight: 600;
 		margin: 0 0 0.5rem;
 	}
 
@@ -179,16 +177,12 @@
 		margin-bottom: 2rem;
 	}
 
-	.options {
-		display: grid;
-		gap: 0.5rem;
-	}
-
 	.theme-options {
 		display: grid;
 		grid-template-columns: repeat(3, 1fr);
 		gap: 1px;
 		background-color: var(--border);
+		border: 1px solid var(--border);
 		border-radius: 5px;
 		overflow: hidden;
 		text-align: center;
@@ -198,12 +192,14 @@
 		background-color: var(--surface);
 		padding: 0.7rem 0rem;
 		cursor: pointer;
-		input[type='radio'] {
-			z-index: -1;
-			position: absolute;
-			left: 0;
-			bottom: 0;
-		}
+	}
+
+	input[type='radio'] {
+		z-index: -1;
+		position: absolute;
+		left: 0;
+		bottom: 0;
+		display: none;
 	}
 
 	.theme-option.selected {
@@ -222,16 +218,29 @@
 		appearance: none;
 	}
 
+	.options {
+		display: flex;
+		flex-direction: column;
+		gap: 1px;
+		background-color: var(--border);
+		border: 1px solid var(--border);
+		border-radius: 5px;
+		overflow: hidden;
+	}
+
 	.option,
 	.toggle {
 		display: flex;
 		align-items: center;
 		gap: 0.75rem;
-		padding: 0.8rem 1rem;
+		padding: 0.5rem 1rem;
 		background: var(--surface);
-		border: 1px solid var(--border);
-		border-radius: 12px;
+		border: none;
 		cursor: pointer;
+	}
+
+	.toggle {
+		padding: 0.5rem 0.5rem;
 	}
 
 	.option.selected {
