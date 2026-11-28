@@ -2,16 +2,24 @@
 	import favicon from '#lib/assets/favicon.svg';
 	import '@fontsource/amiri-quran/arabic-400.css';
 	import '../app.css';
-	import { asset, resolve } from '$app/paths';
+	import { asset } from '$app/paths';
 	import { page } from '$app/state';
 	import type { LayoutProps } from './$types';
-	import SurahsMenu from '#lib/components/SurahsMenu.svelte';
 	import QuranSearch from '#lib/components/QuranSearch.svelte';
+	import SettingsOverlay from '#lib/components/SettingsOverlay.svelte';
 	import { player, quranIndexKeeper } from '#lib/quran/data.js';
 	import { registerMediaSessionHandlers, syncMediaSession } from '#lib/quran/mediaSession.js';
 	import { ScreenWakeLock } from '#lib/pwa/wakeLock.js';
-	import { goto, pushState } from '$app/navigation';
-	import { Menu, Pause, Play, Search, SkipBack, SkipForward, Square } from '@lucide/svelte';
+	import { goto } from '$app/navigation';
+	import {
+		Pause,
+		Play,
+		Search,
+		Settings,
+		SkipBack,
+		SkipForward,
+		Square
+	} from '@lucide/svelte';
 	import AyahMenu from '#lib/components/AyahMenu.svelte';
 	import OptionsWheel from '#lib/components/OptionsWheel.svelte';
 	import { settings } from '#lib/stores/settings.svelte.js';
@@ -86,38 +94,35 @@
 		<span class="arabic">القرآن</span>
 	</div>
 	<nav>
-		<a
-			href={resolve('/settings')}
-			aria-current={page.url.pathname === '/settings' ? 'page' : undefined}>Settings</a
-		>
 		<button
 			class="menu-btn"
 			aria-label="Search surahs and verses"
 			onclick={() => {
 				goto('', {
-					state: { showQuranSearch: true, showSurahPicker: false },
+					state: { showSettings: false, showQuranSearch: true },
 					shallow: true
 				});
 			}}><Search size="22" /></button
 		>
 		<button
+			type="button"
 			class="menu-btn"
-			aria-label="Surahs menu"
+			aria-label="Settings"
 			onclick={() => {
 				goto('', {
-					state: { showQuranSearch: false, showSurahPicker: true },
+					state: { showSettings: true, showQuranSearch: false },
 					shallow: true
 				});
-			}}><Menu size="22" /></button
+			}}
 		>
+			<Settings size="22" />
+		</button>
 	</nav>
 </header>
 
-<div class="surah-menu" style:--show={page.state.showSurahPicker ? 'block' : 'none'}>
-	<SurahsMenu></SurahsMenu>
-</div>
-
 <QuranSearch open={Boolean(page.state.showQuranSearch)} />
+
+<SettingsOverlay open={Boolean(page.state.showSettings)} />
 
 <main>
 	{@render children()}
@@ -219,14 +224,11 @@
 		gap: 1rem;
 	}
 
-	nav a {
-		text-decoration: none;
+	.nav-btn {
+		border: unset;
+		background-color: unset;
+		padding: 0;
 		color: var(--muted);
-	}
-
-	nav a[aria-current='page'] {
-		color: var(--accent);
-		font-weight: 600;
 	}
 
 	main {

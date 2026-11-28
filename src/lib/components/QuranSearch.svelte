@@ -8,7 +8,7 @@
 		type SearchIndex
 	} from '#lib/quran/search.js';
 	import type { Surah } from '#lib/quran/types.js';
-	import { goto, replaceState } from '$app/navigation';
+	import { replaceState } from '$app/navigation';
 	import { asset, resolve } from '$app/paths';
 	import { X } from '@lucide/svelte';
 	import { tick } from 'svelte';
@@ -89,10 +89,6 @@
 		} else {
 			replaceState('', {});
 		}
-	}
-
-	function navigateToPage(pageNumber: number) {
-		void goto(resolve(`/quran?page=${pageNumber}`));
 	}
 
 	function handleKeydown(event: KeyboardEvent) {
@@ -180,13 +176,7 @@
 		<ol class="result-list">
 			{#each verseResults.matches as match (`${match.surahNumber}:${match.ayahNumber}`)}
 				<li>
-					<a
-						href={resolve(`/quran?page=${match.pageNumber}`)}
-						onclick={(e) => {
-							e.preventDefault();
-							navigateToPage(match.pageNumber);
-						}}
-					>
+					<a href={resolve(`/quran?page=${match.pageNumber}`)}>
 						<div class="verse-header">
 							<span class="verse-ref">
 								<span class="arabic surah-label">{match.surahNameArabic}</span>
@@ -215,13 +205,7 @@
 			<ol class="result-list">
 				{#each matchingSurahs as surah (surah.number)}
 					<li>
-						<a
-							href={resolve(`/quran?page=${surah.pageNumber}`)}
-							onclick={(e) => {
-								e.preventDefault();
-								navigateToPage(surah.pageNumber);
-							}}
-						>
+						<a href={resolve(`/quran?page=${surah.pageNumber}`)}>
 							<div class="surah-row">
 								<div class="surah-main">
 									<span class="surah-num" aria-hidden="true">

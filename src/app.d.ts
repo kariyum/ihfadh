@@ -8,6 +8,7 @@ declare global {
 		interface PageState {
 			showSurahPicker?: boolean;
 			showQuranSearch?: boolean;
+			showSettings?: boolean;
 		}
 		// interface Platform {}
 	}
