@@ -95,7 +95,7 @@
 		fill-opacity: 0;
 	}
 	:global(.ayahPolygon[aria-pressed='true']) {
-		fill-opacity: var(--ayah-highlight-opacity);
+		fill-opacity: 1;
 	}
 	.svg {
 		width: 100%;

@@ -149,10 +149,8 @@ export type VerseMatch = {
 	text: string;
 };
 
-export type SurahMatch = SurahIndex;
-
 export type QuranSearchResult = {
-	surahs: SurahMatch[];
+	surahs: SurahIndex[];
 	verses: VerseMatch[];
 	totalVerseMatches: number;
 };
@@ -181,7 +179,7 @@ export function buildSearchIndex(
 	return { verses };
 }
 
-export function searchSurahs(surahList: SurahIndex[], query: string): SurahMatch[] {
+export function searchSurahs(surahList: SurahIndex[], query: string): SurahIndex[] {
 	const raw = query.trim();
 	if (!raw) return [];
 	const lower = raw.toLowerCase();

@@ -94,7 +94,10 @@
 			class="menu-btn"
 			aria-label="Search surahs and verses"
 			onclick={() => {
-				pushState('', { showQuranSearch: true });
+				goto('', {
+					state: { showQuranSearch: true, showSurahPicker: false },
+					shallow: true
+				});
 			}}><Search size="22" /></button
 		>
 		<button
@@ -102,10 +105,10 @@
 			aria-label="Surahs menu"
 			onclick={() => {
 				goto('', {
-					state: { showSurahPicker: true },
+					state: { showQuranSearch: false, showSurahPicker: true },
 					shallow: true
 				});
-			}}><Menu size="24" /></button
+			}}><Menu size="22" /></button
 		>
 	</nav>
 </header>
