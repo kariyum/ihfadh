@@ -5,8 +5,9 @@ declare global {
 		// interface Error {}
 		// interface Locals {}
 		// interface PageData {}
-        interface PageState {
-            showSurahPicker: boolean
+		interface PageState {
+			showSurahPicker?: boolean;
+			showQuranSearch?: boolean;
 		}
 		// interface Platform {}
 	}

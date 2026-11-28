@@ -10,7 +10,7 @@
 	import { player, quranIndexKeeper } from '#lib/quran/data.js';
 	import { registerMediaSessionHandlers, syncMediaSession } from '#lib/quran/mediaSession.js';
 	import { ScreenWakeLock } from '#lib/pwa/wakeLock.js';
-	import { goto } from '$app/navigation';
+	import { goto, pushState } from '$app/navigation';
 	import { Menu, Pause, Play, Search, SkipBack, SkipForward, Square } from '@lucide/svelte';
 	import AyahMenu from '#lib/components/AyahMenu.svelte';
 	import OptionsWheel from '#lib/components/OptionsWheel.svelte';
@@ -94,10 +94,7 @@
 			class="menu-btn"
 			aria-label="Search surahs and verses"
 			onclick={() => {
-				goto('', {
-					state: { showQuranSearch: true },
-					shallow: true
-				});
+				pushState('', { showQuranSearch: true });
 			}}><Search size="22" /></button
 		>
 		<button
