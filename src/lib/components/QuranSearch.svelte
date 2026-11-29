@@ -270,7 +270,7 @@
 		display: flex;
 		align-items: center;
 		gap: 0.5rem;
-		padding: 0.45rem 0.75rem;
+		padding: 0.7rem 0.75rem;
 		border-bottom: 1px solid var(--border);
 		min-width: 0;
 	}
