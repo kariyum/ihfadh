@@ -6,9 +6,7 @@ declare global {
 		// interface Locals {}
 		// interface PageData {}
 		interface PageState {
-			showSurahPicker?: boolean;
-			showQuranSearch?: boolean;
-			showSettings?: boolean;
+			overlay: 'quranSearch' | 'settings' | 'bookmarks' | 'favorites';
 		}
 		// interface Platform {}
 	}

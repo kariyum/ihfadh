@@ -12,18 +12,22 @@
 	import { ScreenWakeLock } from '#lib/pwa/wakeLock.js';
 	import { goto } from '$app/navigation';
 	import {
+		Bookmark,
 		Pause,
 		Play,
 		Search,
 		Settings,
 		SkipBack,
 		SkipForward,
-		Square
+		Square,
+		Star
 	} from '@lucide/svelte';
 	import AyahMenu from '#lib/components/AyahMenu.svelte';
 	import OptionsWheel from '#lib/components/OptionsWheel.svelte';
 	import { settings } from '#lib/stores/settings.svelte.js';
 	import { onMount } from 'svelte';
+	import FavoritesOverlay from '#lib/components/FavoritesOverlay.svelte';
+	import BookmarksOverlay from '#lib/components/BookmarksOverlay.svelte';
 
 	const delays = [3, 2.5, 2, 1.5, 1, 0.5, 0];
 	const wakeLock = new ScreenWakeLock();
@@ -96,10 +100,30 @@
 	<nav>
 		<button
 			class="menu-btn"
+			aria-label="View favorites"
+			onclick={() => {
+				goto('', {
+					state: { overlay: 'favorites' },
+					shallow: true
+				});
+			}}><Star size="22" /></button
+		>
+		<button
+			class="menu-btn"
+			aria-label="View bookmarks"
+			onclick={() => {
+				goto('', {
+					state: { overlay: 'bookmarks' },
+					shallow: true
+				});
+			}}><Bookmark size="22" /></button
+		>
+		<button
+			class="menu-btn"
 			aria-label="Search surahs and verses"
 			onclick={() => {
 				goto('', {
-					state: { showSettings: false, showQuranSearch: true },
+					state: { overlay: 'quranSearch' },
 					shallow: true
 				});
 			}}><Search size="22" /></button
@@ -110,7 +134,7 @@
 			aria-label="Settings"
 			onclick={() => {
 				goto('', {
-					state: { showSettings: true, showQuranSearch: false },
+					state: { overlay: 'settings' },
 					shallow: true
 				});
 			}}
@@ -120,9 +144,13 @@
 	</nav>
 </header>
 
-<QuranSearch open={Boolean(page.state.showQuranSearch)} />
+<BookmarksOverlay open={Boolean(page.state.overlay == 'bookmarks')} />
 
-<SettingsOverlay open={Boolean(page.state.showSettings)} />
+<FavoritesOverlay open={Boolean(page.state.overlay == 'favorites')} />
+
+<QuranSearch open={Boolean(page.state.overlay == 'quranSearch')} />
+
+<SettingsOverlay open={Boolean(page.state.overlay == 'settings')} />
 
 <main>
 	{@render children()}

@@ -1,15 +1,10 @@
 <script lang="ts">
-	import { quranIndexKeeper, surahs } from '#lib/quran/data.js';
+	import { surahs } from '#lib/quran/data.js';
 	import { toArabicNumeral } from '#lib/quran/format.js';
-	import {
-		buildSearchIndex,
-		searchSurahs,
-		searchVerses,
-		type SearchIndex
-	} from '#lib/quran/search.js';
-	import type { Surah } from '#lib/quran/types.js';
+	import { searchSurahs } from '#lib/quran/search.js';
+	import { searchIndex } from '#lib/stores/searchIndex.svelte.ts';
 	import { replaceState } from '$app/navigation';
-	import { asset, resolve } from '$app/paths';
+	import { resolve } from '$app/paths';
 	import { X } from '@lucide/svelte';
 	import { tick } from 'svelte';
 
@@ -35,38 +30,11 @@
 
 	let query = $state('');
 	let inputEl: HTMLInputElement | undefined = $state();
-	let searchIndex: SearchIndex | null = $state(null);
-	let loading = $state(false);
-	let loadError = $state<string | null>(null);
 	let searchFilter = $state<SearchFilter>('both');
-
-	let inFlightLoad: Promise<void> | null = null;
-
-	async function ensureIndexLoaded() {
-		if (searchIndex || inFlightLoad) return inFlightLoad;
-		loading = true;
-		loadError = null;
-		inFlightLoad = (async () => {
-			try {
-				const res = await fetch(asset('data/quran.json'));
-				if (!res.ok) {
-					throw new Error(`تعذر تحميل نص القرآن (${toArabicNumeral(res.status)})`);
-				}
-				const data = (await res.json()) as { surahs: Surah[] };
-				searchIndex = buildSearchIndex(data.surahs, (ayah) => quranIndexKeeper.pageForAyah(ayah));
-			} catch (error) {
-				loadError = error instanceof Error ? error.message : 'تعذر تحميل نص القرآن للبحث.';
-			} finally {
-				loading = false;
-				inFlightLoad = null;
-			}
-		})();
-		return inFlightLoad;
-	}
 
 	$effect(() => {
 		if (open) {
-			void ensureIndexLoaded();
+			void searchIndex.load();
 			void tick().then(() => inputEl?.focus());
 		}
 	});
@@ -79,8 +47,7 @@
 	});
 
 	const verseResults = $derived.by(() => {
-		if (!searchIndex) return { matches: [], total: 0 };
-		return searchVerses(searchIndex, query, 50);
+		return searchIndex.searchVerses(query, 50);
 	});
 
 	function close() {
@@ -128,19 +95,19 @@
 		{#if searchFilter == 'both' || searchFilter == 'surah'}
 			{@render matchedSurahs()}
 		{/if}
-		{#if loadError}
+		{#if searchIndex.error}
 			<div class="status">
-				<p class="error">{loadError}</p>
-				<button type="button" class="btn" onclick={() => void ensureIndexLoaded()}>
+				<p class="error">{searchIndex.error}</p>
+				<button type="button" class="btn" onclick={() => void searchIndex.load()}>
 					إعادة المحاولة
 				</button>
 			</div>
 		{:else if !query.trim()}
 			<p class="status muted">اكتب جزءاً من آية أو اسم السورة أو رقمها.</p>
-		{:else if loading && matchingSurahs.length === 0}
+		{:else if searchIndex.loading && matchingSurahs.length === 0}
 			<p class="status muted">جارٍ تحميل نص القرآن...</p>
 		{:else}
-			{#if loading}
+			{#if searchIndex.loading}
 				<p class="status muted">جارٍ تحميل الآيات...</p>
 			{:else if verseResults.matches.length > 0 && (searchFilter == 'both' || searchFilter == 'verse')}
 				{@render matchedVerses()}
