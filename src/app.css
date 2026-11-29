@@ -113,3 +113,8 @@ button {
 #ayah_markers {
 	pointer-events: none;
 }
+
+.filled-icon {
+    color: var(--accent);
+	fill: var(--accent);
+}

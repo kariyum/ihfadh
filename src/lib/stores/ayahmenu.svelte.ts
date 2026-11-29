@@ -1,9 +1,9 @@
-import type { Ayah } from "#lib/quran/types.ts";
+import type { Ayah } from '#lib/quran/types.ts';
 
 class AyahMenuState {
 	#onHideSubs: (() => void)[] = [];
 
-    selectedAyah: Ayah | null = $state(null);
+	selectedAyah: Ayah | null = $state(null);
 	pos_x = $state(0);
 	pos_y = $state(0);
 	shown = $state(false);
@@ -23,18 +23,18 @@ class AyahMenuState {
 	}
 
 	onHide(handler: () => void): () => void {
-        this.#onHideSubs.push(handler);
-		return () => this.#onHideSubs = this.#onHideSubs.filter(x => x !== handler)
-    }
+		this.#onHideSubs.push(handler);
+		return () => (this.#onHideSubs = this.#onHideSubs.filter((x) => x !== handler));
+	}
 
-    select(ayah: Ayah) {
-        this.selectedAyah = ayah;
-    }
+	select(ayah: Ayah) {
+		this.selectedAyah = ayah;
+	}
 }
 
 export const ayahMenuState = new AyahMenuState();
 
 window.addEventListener('pointerdown', (e) => {
-    if (e.target instanceof Element && e.target.closest('[data-ayah-menu]')) return;
+	if (e.target instanceof Element && e.target.closest('[data-ayah-menu]')) return;
 	if (ayahMenuState.shown) ayahMenuState.hide();
 });

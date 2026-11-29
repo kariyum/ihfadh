@@ -2,6 +2,12 @@
 	import { player } from '#lib/quran/data.ts';
 	import { appState } from '#lib/stores/appState.svelte.js';
 	import { ayahMenuState } from '#lib/stores/ayahmenu.svelte.ts';
+	import { bookmarks } from '#lib/stores/bookmarks.svelte.ts';
+	import { favorites } from '#lib/stores/favorites.svelte.ts';
+	import { Bookmark, Play, Star } from '@lucide/svelte';
+
+	const isFavorite = $derived(favorites.has(ayahMenuState.selectedAyah));
+	const isBookmarked = $derived(bookmarks.has(ayahMenuState.selectedAyah));
 
 	const assignFirstAyah = () => {
 		if (ayahMenuState.selectedAyah) appState.setMarkedStartAyah(ayahMenuState.selectedAyah);
@@ -13,6 +19,18 @@
 			player.play(firstAyah, ayahMenuState.selectedAyah);
 		}
 		ayahMenuState.hide();
+	};
+
+	const play = () => {
+		if (ayahMenuState.selectedAyah) player.play(ayahMenuState.selectedAyah);
+		ayahMenuState.hide();
+	};
+
+	const toggleFavorite = () => {
+		if (ayahMenuState.selectedAyah) void favorites.toggle(ayahMenuState.selectedAyah);
+	};
+	const toggleBookmark = () => {
+		if (ayahMenuState.selectedAyah) void bookmarks.toggle(ayahMenuState.selectedAyah);
 	};
 </script>
 
@@ -27,16 +45,17 @@
 >
 	<menu class="menu">
 		<li>
-			<button
-				onclick={() => {
-					if (ayahMenuState.selectedAyah) player.play(ayahMenuState.selectedAyah);
-					ayahMenuState.hide();
-				}}>Start</button
-			>
+			<div class="actions">
+				<button onclick={play} aria-label="Play ayah"><Play size="16" /></button>
+				<button onclick={toggleFavorite} aria-label="Favorite ayah" aria-pressed={isFavorite}>
+					<Star class={{ 'filled-icon': isFavorite }} size="16" />
+				</button>
+				<button onclick={toggleBookmark} aria-label="Bookmark ayah" aria-pressed={isBookmarked}>
+					<Bookmark class={{ 'filled-icon': isBookmarked }} size="16" />
+				</button>
+			</div>
 		</li>
-		<li>
-			<button onclick={assignFirstAyah}>Mark start ayah</button>
-		</li>
+		<li><button onclick={assignFirstAyah}>Mark start ayah</button></li>
 		<li><button onclick={assignLastAyahAndPlay}>Mark last ayah</button></li>
 		<li>
 			<button
@@ -50,6 +69,20 @@
 </div>
 
 <style>
+	.actions {
+		display: flex;
+		flex-wrap: nowrap;
+		justify-content: start;
+		align-items: start;
+		gap: 1px;
+		background-color: var(--border);
+
+		button {
+			width: max-content;
+			line-height: 0;
+			aspect-ratio: 1.2 / 1;
+		}
+	}
 	.main {
 		--x: 0px;
 		--y: 0px;

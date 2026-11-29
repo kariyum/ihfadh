@@ -275,11 +275,6 @@
 		min-width: 0;
 	}
 
-	.input-wrap :global(.search-icon) {
-		color: var(--muted);
-		flex-shrink: 0;
-	}
-
 	.search-input {
 		flex: 1;
 		min-width: 0;
