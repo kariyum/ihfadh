@@ -99,58 +99,57 @@
 	}
 </script>
 
-{#if open}
-	<div
-		class="search-overlay"
-		role="dialog"
-		aria-modal="true"
-		aria-label="البحث في السور والآيات"
-		tabindex="-1"
-		onkeydown={handleKeydown}
-	>
-		<div class="input-wrap">
-			<button type="button" class="close-btn" onclick={close} aria-label="إغلاق البحث">
-				<X size="22" />
-			</button>
-			<input
-				bind:this={inputEl}
-				class="search-input"
-				type="search"
-				placeholder="ابحث بجزء من الآية أو اسم السورة..."
-				bind:value={query}
-				aria-label="ابحث بجزء من الآية أو اسم السورة"
-			/>
-		</div>
-
-		{@render quickFilters()}
-
-		<div class="results">
-			{#if searchFilter == 'both' || searchFilter == 'surah'}
-				{@render matchedSurahs()}
-			{/if}
-			{#if loadError}
-				<div class="status">
-					<p class="error">{loadError}</p>
-					<button type="button" class="btn" onclick={() => void ensureIndexLoaded()}>
-						إعادة المحاولة
-					</button>
-				</div>
-			{:else if !query.trim()}
-				<p class="status muted">اكتب جزءاً من آية أو اسم السورة أو رقمها.</p>
-			{:else if loading && matchingSurahs.length === 0}
-				<p class="status muted">جارٍ تحميل نص القرآن...</p>
-			{:else}
-				{#if loading}
-					<p class="status muted">جارٍ تحميل الآيات...</p>
-				{:else if verseResults.matches.length > 0 && (searchFilter == 'both' || searchFilter == 'verse')}
-					{@render matchedVerses()}
-				{:else if matchingSurahs.length === 0}
-					<p class="status muted" dir="rtl">لا توجد نتائج مطابقة لـ «{query.trim()}».</p>
-				{/if}
-			{/if}
-		</div>
+<div
+	class="search-overlay"
+	role="dialog"
+	aria-modal="true"
+	aria-label="البحث في السور والآيات"
+	tabindex="-1"
+	onkeydown={handleKeydown}
+	style:visibility={open ? "visible" : "hidden"}
+>
+	<div class="input-wrap">
+		<button type="button" class="close-btn" onclick={close} aria-label="إغلاق البحث">
+			<X size="22" />
+		</button>
+		<input
+			bind:this={inputEl}
+			class="search-input"
+			type="search"
+			placeholder="ابحث بجزء من الآية أو اسم السورة..."
+			bind:value={query}
+			aria-label="ابحث بجزء من الآية أو اسم السورة"
+		/>
 	</div>
-{/if}
+
+	{@render quickFilters()}
+
+	<div class="results">
+		{#if searchFilter == 'both' || searchFilter == 'surah'}
+			{@render matchedSurahs()}
+		{/if}
+		{#if loadError}
+			<div class="status">
+				<p class="error">{loadError}</p>
+				<button type="button" class="btn" onclick={() => void ensureIndexLoaded()}>
+					إعادة المحاولة
+				</button>
+			</div>
+		{:else if !query.trim()}
+			<p class="status muted">اكتب جزءاً من آية أو اسم السورة أو رقمها.</p>
+		{:else if loading && matchingSurahs.length === 0}
+			<p class="status muted">جارٍ تحميل نص القرآن...</p>
+		{:else}
+			{#if loading}
+				<p class="status muted">جارٍ تحميل الآيات...</p>
+			{:else if verseResults.matches.length > 0 && (searchFilter == 'both' || searchFilter == 'verse')}
+				{@render matchedVerses()}
+			{:else if matchingSurahs.length === 0}
+				<p class="status muted" dir="rtl">لا توجد نتائج مطابقة لـ «{query.trim()}».</p>
+			{/if}
+		{/if}
+	</div>
+</div>
 
 {#snippet quickFilters()}
 	<div class="quick-filters">
