@@ -13,13 +13,11 @@ export type StoredPlayback = {
 type StoredAppState = {
 	lastPage: number;
 	playback: StoredPlayback | null;
-	markedStartAyah: Ayah | null;
 };
 
 const defaults: StoredAppState = {
 	lastPage: 1,
-	playback: null,
-	markedStartAyah: null
+	playback: null
 };
 
 function isAyahLike(value: unknown): value is Ayah {
@@ -64,9 +62,9 @@ function load(): StoredAppState {
 		if (!raw) return { ...defaults };
 		const parsed = JSON.parse(raw) as Record<string, unknown>;
 		return {
-			lastPage: typeof parsed.lastPage === 'number' ? clampPage(parsed.lastPage) : defaults.lastPage,
-			playback: parsePlayback(parsed.playback),
-			markedStartAyah: parseAyah(parsed.markedStartAyah)
+			lastPage:
+				typeof parsed.lastPage === 'number' ? clampPage(parsed.lastPage) : defaults.lastPage,
+			playback: parsePlayback(parsed.playback)
 		};
 	} catch {
 		return { ...defaults };
@@ -84,10 +82,6 @@ class AppState {
 		return this.#state.playback;
 	}
 
-	get markedStartAyah() {
-		return this.#state.markedStartAyah;
-	}
-
 	setLastPage(page: number) {
 		const clamped = clampPage(page);
 		if (this.#state.lastPage === clamped) return;
@@ -97,11 +91,6 @@ class AppState {
 
 	setPlayback(playback: StoredPlayback | null) {
 		this.#state.playback = playback;
-		this.#save();
-	}
-
-	setMarkedStartAyah(ayah: Ayah | null) {
-		this.#state.markedStartAyah = ayah ? { surahIndex: ayah.surahIndex, index: ayah.index } : null;
 		this.#save();
 	}
 

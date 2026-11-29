@@ -6,7 +6,7 @@ declare global {
 		// interface Locals {}
 		// interface PageData {}
 		interface PageState {
-			overlay: 'quranSearch' | 'settings' | 'bookmarks' | 'favorites';
+			overlay: 'quranSearch' | 'settings' | 'bookmarks' | 'favorites' | 'sections';
 		}
 		// interface Platform {}
 	}

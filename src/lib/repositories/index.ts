@@ -14,3 +14,11 @@ export type { FavoriteRecord } from './favoritesRepository.ts';
 
 export { BookmarksRepository, bookmarksRepository } from './bookmarksRepository.ts';
 export type { BookmarkRecord } from './bookmarksRepository.ts';
+
+export {
+	SectionsRepository,
+	normalizeRange,
+	sectionId,
+	sectionsRepository
+} from './sectionsRepository.ts';
+export type { SectionRecord } from './sectionsRepository.ts';

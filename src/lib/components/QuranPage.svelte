@@ -47,11 +47,30 @@
 	import { player } from '#lib/quran/data.js';
 	import { onMount } from 'svelte';
 	import { ayahMenuState } from '#lib/stores/ayahmenu.svelte.ts';
+	import { sections } from '#lib/stores/sections.svelte.ts';
 
 	let { svgContent, applyResizing }: { svgContent: string; applyResizing: boolean } = $props();
 
 	let container: HTMLDivElement;
 	let ayahSvg: Map<string, SVGPathElement> = new Map();
+	let mounted = $state(false);
+	let highlightedStartEl: SVGPathElement | null = null;
+
+	$effect(() => {
+		const pending = sections.pendingStartAyah;
+		if (!mounted) return;
+		if (highlightedStartEl) {
+			highlightedStartEl.removeAttribute('data-section-start');
+			highlightedStartEl = null;
+		}
+		if (pending) {
+			const el = ayahSvg.get(ayahKey(pending)) ?? null;
+			if (el) {
+				el.setAttribute('data-section-start', 'true');
+				highlightedStartEl = el;
+			}
+		}
+	});
 
 	onMount(() => {
 		if (!svgContent || !container) return;
@@ -68,19 +87,25 @@
 		});
 
 		for (const { surah, ayah, el } of parsedPathElements) {
-			ayahSvg.set(ayahKey({ surahIndex: surah, index: ayah }), el);
-			// el.addEventListener('click', () => {
-			// 	player.play({
-			// 		surahIndex: surah,
-			// 		index: ayah
-			// 	});
-			// });
-			addContextmenuEventListener(el, { surahIndex: surah, index: ayah });
+			const current: Ayah = { surahIndex: surah, index: ayah };
+			ayahSvg.set(ayahKey(current), el);
+			el.addEventListener('click', (event) => {
+				if (!sections.isSelecting) return;
+				event.stopPropagation();
+				void sections.completeSelection(current).then((record) => {
+					if (record) void player.play(record.start, record.end);
+				});
+			});
+			addContextmenuEventListener(el, current);
 		}
 
 		highlightAyah(ayahSvg, player.currentAyah);
+		mounted = true;
 
-		return unsubscribe;
+		return () => {
+			mounted = false;
+			unsubscribe();
+		};
 	});
 </script>
 
@@ -96,6 +121,10 @@
 	}
 	:global(.ayahPolygon[aria-pressed='true']) {
 		fill-opacity: 1;
+	}
+	:global(.ayahPolygon[data-section-start='true']) {
+		fill: var(--accent);
+		fill-opacity: 0.28;
 	}
 	.svg {
 		width: 100%;

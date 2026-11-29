@@ -13,6 +13,7 @@
 	import { goto } from '$app/navigation';
 	import {
 		Bookmark,
+		Layers,
 		Pause,
 		Play,
 		Search,
@@ -24,6 +25,8 @@
 	} from '@lucide/svelte';
 	import AyahMenu from '#lib/components/AyahMenu.svelte';
 	import OptionsWheel from '#lib/components/OptionsWheel.svelte';
+	import SectionSelectionBanner from '#lib/components/SectionSelectionBanner.svelte';
+	import SectionsOverlay from '#lib/components/SectionsOverlay.svelte';
 	import { settings } from '#lib/stores/settings.svelte.js';
 	import { onMount } from 'svelte';
 	import FavoritesOverlay from '#lib/components/FavoritesOverlay.svelte';
@@ -100,6 +103,16 @@
 	<nav>
 		<button
 			class="menu-btn"
+			aria-label="View sections"
+			onclick={() => {
+				goto('', {
+					state: { overlay: 'sections' },
+					shallow: true
+				});
+			}}><Layers size="22" /></button
+		>
+		<button
+			class="menu-btn"
 			aria-label="View favorites"
 			onclick={() => {
 				goto('', {
@@ -144,6 +157,8 @@
 	</nav>
 </header>
 
+<SectionsOverlay open={Boolean(page.state.overlay == 'sections')} />
+
 <BookmarksOverlay open={Boolean(page.state.overlay == 'bookmarks')} />
 
 <FavoritesOverlay open={Boolean(page.state.overlay == 'favorites')} />
@@ -155,6 +170,8 @@
 <main>
 	{@render children()}
 </main>
+
+<SectionSelectionBanner />
 
 <AyahMenu></AyahMenu>
 

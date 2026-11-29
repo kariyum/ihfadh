@@ -1,9 +1,10 @@
 export const DB_NAME = 'ayah-db';
-export const DB_VERSION = 1;
+export const DB_VERSION = 3;
 
 export const STORES = {
 	favorites: 'favorites',
-	bookmarks: 'bookmarks'
+	bookmarks: 'bookmarks',
+	sections: 'sections'
 } as const;
 
 export type StoreName = (typeof STORES)[keyof typeof STORES];
@@ -25,22 +26,25 @@ export function transactionToPromise(tx: IDBTransaction): Promise<void> {
 	});
 }
 
-function initV1Schema(db: IDBDatabase) {
-	const favorites = db.createObjectStore(STORES.favorites, { keyPath: ['surahIndex', 'index'] });
-	favorites.createIndex('createdAt', 'createdAt', { unique: false });
+function ensureSchema(db: IDBDatabase) {
+	if (!db.objectStoreNames.contains(STORES.favorites)) {
+		const favorites = db.createObjectStore(STORES.favorites, { keyPath: ['surahIndex', 'index'] });
+		favorites.createIndex('createdAt', 'createdAt', { unique: false });
+	}
 
-	const bookmarks = db.createObjectStore(STORES.bookmarks, { keyPath: ['surahIndex', 'index'] });
-	bookmarks.createIndex('createdAt', 'createdAt', { unique: false });
+	if (!db.objectStoreNames.contains(STORES.bookmarks)) {
+		const bookmarks = db.createObjectStore(STORES.bookmarks, { keyPath: ['surahIndex', 'index'] });
+		bookmarks.createIndex('createdAt', 'createdAt', { unique: false });
+	}
+
+	if (!db.objectStoreNames.contains(STORES.sections)) {
+		const sections = db.createObjectStore(STORES.sections, { keyPath: 'id' });
+		sections.createIndex('createdAt', 'createdAt', { unique: false });
+	}
 }
 
-function migrate(db: IDBDatabase, oldVersion: number, newVersion: number) {
-	for (let version = oldVersion + 1; version <= newVersion; version++) {
-		switch (version) {
-			case 1:
-				initV1Schema(db);
-				break;
-		}
-	}
+function migrate(db: IDBDatabase) {
+	ensureSchema(db);
 }
 
 export function openDatabase(dbName: string = DB_NAME): Promise<IDBDatabase> {
@@ -54,8 +58,8 @@ export function openDatabase(dbName: string = DB_NAME): Promise<IDBDatabase> {
 	const pending = new Promise<IDBDatabase>((resolve, reject) => {
 		const request = indexedDB.open(dbName, DB_VERSION);
 
-		request.onupgradeneeded = (event: IDBVersionChangeEvent) => {
-			migrate(request.result, event.oldVersion, event.newVersion ?? DB_VERSION);
+		request.onupgradeneeded = () => {
+			migrate(request.result);
 		};
 
 		request.onsuccess = () => {

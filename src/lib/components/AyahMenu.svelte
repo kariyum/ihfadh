@@ -1,23 +1,16 @@
 <script lang="ts">
 	import { player } from '#lib/quran/data.ts';
-	import { appState } from '#lib/stores/appState.svelte.js';
 	import { ayahMenuState } from '#lib/stores/ayahmenu.svelte.ts';
 	import { bookmarks } from '#lib/stores/bookmarks.svelte.ts';
 	import { favorites } from '#lib/stores/favorites.svelte.ts';
+	import { sections } from '#lib/stores/sections.svelte.ts';
 	import { Bookmark, Play, Star } from '@lucide/svelte';
 
 	const isFavorite = $derived(favorites.has(ayahMenuState.selectedAyah));
 	const isBookmarked = $derived(bookmarks.has(ayahMenuState.selectedAyah));
 
-	const assignFirstAyah = () => {
-		if (ayahMenuState.selectedAyah) appState.setMarkedStartAyah(ayahMenuState.selectedAyah);
-		ayahMenuState.hide();
-	};
-	const assignLastAyahAndPlay = () => {
-		const firstAyah = appState.markedStartAyah;
-		if (firstAyah && ayahMenuState.selectedAyah) {
-			player.play(firstAyah, ayahMenuState.selectedAyah);
-		}
+	const defineSection = () => {
+		if (ayahMenuState.selectedAyah) sections.startSelection(ayahMenuState.selectedAyah);
 		ayahMenuState.hide();
 	};
 
@@ -55,8 +48,7 @@
 				</button>
 			</div>
 		</li>
-		<li><button onclick={assignFirstAyah}>Mark start ayah</button></li>
-		<li><button onclick={assignLastAyahAndPlay}>Mark last ayah</button></li>
+		<li><button onclick={defineSection}>Define section</button></li>
 		<li>
 			<button
 				onclick={() => {
