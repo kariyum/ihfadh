@@ -68,6 +68,10 @@
 	});
 
 	$effect(() => {
+		document.querySelector('meta[name="theme-color"]')?.setAttribute('content', themeColor);
+	});
+
+	$effect(() => {
 		syncMediaSession(quranIndexKeeper, {
 			currentAyah: player.currentAyah,
 			startAyah: player.startAyah,
@@ -92,8 +96,6 @@
 
 <svelte:head>
 	<link rel="icon" href={favicon} />
-	<link rel="manifest" href={asset('/manifest.webmanifest')} />
-	<meta name="theme-color" content={themeColor} />
 </svelte:head>
 
 <header class="topbar">

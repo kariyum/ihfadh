@@ -6,17 +6,48 @@
 		<meta name="text-scale" content="scale" />
 		<meta name="apple-mobile-web-app-capable" content="yes" />
 		<meta name="apple-mobile-web-app-title" content="Ayah" />
-		<link rel="apple-touch-icon" href="/icons/icon-192.png" />
+		<meta name="theme-color" content="#efe7d6" />
+		<link rel="manifest" href="%sveltekit.assets%/manifest.webmanifest" />
+		<link rel="apple-touch-icon" href="%sveltekit.assets%/icons/icon-192.png" />
+		<style>
+			html {
+				color-scheme: light dark;
+				background-color: #f6f0e2;
+			}
+			@media (prefers-color-scheme: dark) {
+				html:not([data-theme='light']) {
+					background-color: #14171a;
+				}
+			}
+			html[data-theme='light'] {
+				color-scheme: light;
+				background-color: #f6f0e2;
+			}
+			html[data-theme='dark'] {
+				color-scheme: dark;
+				background-color: #14171a;
+			}
+		</style>
 		<script>
-			try {
-				const raw = localStorage.getItem('ayah-settings');
-				const theme = raw ? JSON.parse(raw).theme : null;
+			(() => {
+				let theme = null;
+				try {
+					const raw = localStorage.getItem('ayah-settings');
+					theme = raw ? JSON.parse(raw).theme : null;
+				} catch {
+					// Ignore storage access errors
+				}
 				if (theme === 'light' || theme === 'dark') {
 					document.documentElement.dataset.theme = theme;
 				}
-			} catch {
-				// Ignore storage access errors
-			}
+				const isDark =
+					theme === 'dark' ||
+					(theme !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+				const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+				if (themeColorMeta) {
+					themeColorMeta.setAttribute('content', isDark ? '#1d2226' : '#efe7d6');
+				}
+			})();
 		</script>
 		%sveltekit.head%
 	</head>
