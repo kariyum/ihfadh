@@ -1,5 +1,6 @@
 <script module lang="ts">
 	import type { Ayah } from '#lib/quran/types.ts';
+	let ayahSvg: Map<string, SVGPathElement> = new SvelteMap();
 
 	const parseSVGPathElement = (p: SVGPathElement) => ({
 		surah: Number(p.getAttribute('surah')),
@@ -48,11 +49,11 @@
 	import { onMount } from 'svelte';
 	import { ayahMenuState } from '#lib/stores/ayahmenu.svelte.ts';
 	import { sections } from '#lib/stores/sections.svelte.ts';
+	import { SvelteMap } from 'svelte/reactivity';
 
 	let { svgContent, applyResizing }: { svgContent: string; applyResizing: boolean } = $props();
 
 	let container: HTMLDivElement;
-	let ayahSvg: Map<string, SVGPathElement> = new Map();
 	let mounted = $state(false);
 	let highlightedStartEl: SVGPathElement | null = null;
 

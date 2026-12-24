@@ -3,7 +3,6 @@
 	import { toArabicNumeral } from '#lib/quran/format.js';
 	import { searchSurahs } from '#lib/quran/search.js';
 	import { searchIndex } from '#lib/stores/searchIndex.svelte.ts';
-	import { replaceState } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { X } from '@lucide/svelte';
 	import { tick } from 'svelte';
