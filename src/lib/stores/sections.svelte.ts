@@ -1,4 +1,5 @@
 import { browser } from '$app/env';
+import { page } from '$app/state';
 import type { Ayah } from '#lib/quran/types.ts';
 import {
 	sectionsRepository,
@@ -7,6 +8,7 @@ import {
 } from '#lib/repositories/index.ts';
 import { SvelteMap } from 'svelte/reactivity';
 import { SectionEvent } from './ayahHighlighter.svelte';
+import { untrack } from 'svelte';
 
 export class SectionsStore {
 	#repo: SectionsRepository;
@@ -19,6 +21,14 @@ export class SectionsStore {
 		this.#repo = repo;
 		if (autoLoad) {
 			void this.load();
+			$effect.root(() => {
+				$effect(() => {
+					const sectionSelectionState = Boolean(page.state.sectionSelection);
+					if (!sectionSelectionState && untrack(() => this.isSelecting)) {
+						this.cancelSelection();
+					}
+				});
+			});
 		}
 	}
 

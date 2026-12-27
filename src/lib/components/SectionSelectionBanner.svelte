@@ -2,6 +2,8 @@
 	import { quranIndexKeeper } from '#lib/quran/data.ts';
 	import { toArabicNumeral } from '#lib/quran/format.ts';
 	import { sections } from '#lib/stores/sections.svelte.ts';
+	import { replaceState } from '$app/navigation';
+	import { page } from '$app/state';
 	import { cubicOut } from 'svelte/easing';
 	import { fly } from 'svelte/transition';
 
@@ -14,10 +16,21 @@
 		return `${surahName} آية ${toArabicNumeral(startAyah.index)}`;
 	});
 
+	function cancel() {
+		sections.cancelSelection();
+		if (page.state.sectionSelection) {
+			if (history.length > 1) {
+				history.back();
+			} else {
+				replaceState('', {});
+			}
+		}
+	}
+
 	function handleKeydown(event: KeyboardEvent) {
 		if (event.key === 'Escape' && sections.isSelecting) {
 			event.preventDefault();
-			sections.cancelSelection();
+			cancel();
 		}
 	}
 </script>
@@ -36,7 +49,7 @@
 			<span class="arabic start-ref">{startLabel}</span>
 			<span class="prompt">اختر آية النهاية</span>
 		</div>
-		<button type="button" class="cancel-btn" onclick={() => sections.cancelSelection()}>
+		<button type="button" class="cancel-btn" onclick={cancel}>
 			إلغاء
 		</button>
 	</div>

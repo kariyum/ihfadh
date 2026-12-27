@@ -4,13 +4,17 @@
 	import { bookmarks } from '#lib/stores/bookmarks.svelte.ts';
 	import { favorites } from '#lib/stores/favorites.svelte.ts';
 	import { sections } from '#lib/stores/sections.svelte.ts';
+	import { goto } from '$app/navigation';
 	import { Bookmark, Play, Star } from '@lucide/svelte';
 
 	const isFavorite = $derived(favorites.has(ayahMenuState.selectedAyah));
 	const isBookmarked = $derived(bookmarks.has(ayahMenuState.selectedAyah));
 
 	const defineSection = () => {
-		if (ayahMenuState.selectedAyah) sections.startSelection(ayahMenuState.selectedAyah);
+		if (ayahMenuState.selectedAyah) {
+			sections.startSelection(ayahMenuState.selectedAyah);
+			void goto('', { state: { sectionSelection: true }, shallow: true });
+		}
 		ayahMenuState.hide();
 	};
 

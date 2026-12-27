@@ -2,6 +2,13 @@ import { page, userEvent } from 'vitest/browser';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { tick } from 'svelte';
+
+vi.mock('$app/navigation', () => ({
+	goto: vi.fn(),
+	replaceState: vi.fn()
+}));
+
+import { goto } from '$app/navigation';
 import { player } from '#lib/quran/data.ts';
 import { ayahMenuState } from '#lib/stores/ayahmenu.svelte.ts';
 import { sections } from '#lib/stores/sections.svelte.ts';
@@ -62,6 +69,7 @@ describe('Section selection flow', () => {
 
 		await page.getByRole('button', { name: 'Define section' }).click();
 		expect(sections.pendingStartAyah).toEqual({ surahIndex: 1, index: 3 });
+		expect(goto).toHaveBeenCalledWith('', { state: { sectionSelection: true }, shallow: true });
 		expect(ayahMenuState.shown).toBe(false);
 	});
 
