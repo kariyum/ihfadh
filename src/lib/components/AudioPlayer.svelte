@@ -1,17 +1,49 @@
 <script lang="ts">
 	import OptionsWheel from '#lib/components/OptionsWheel.svelte';
-	import { player } from '#lib/quran/data.js';
+	import { player, quranIndexKeeper } from '#lib/quran/data.js';
+	import { toArabicNumeral } from '#lib/quran/format.ts';
 	import { sections } from '#lib/stores/sections.svelte.ts';
 	import { settings } from '#lib/stores/settings.svelte.js';
+	import { resolve } from '$app/paths';
 	import { Pause, Play, SkipBack, SkipForward, Square } from '@lucide/svelte';
 
 	const delays = [3, 2.5, 2, 1.5, 1, 0.5, 0];
 	let visible = $derived(sections.isSelecting);
+
+	const currentSurah = $derived(
+		player.currentAyah ? quranIndexKeeper.getSurah(player.currentAyah.surahIndex) : null
+	);
+	const currentPage = $derived(
+		player.currentAyah ? quranIndexKeeper.pageForAyah(player.currentAyah) : null
+	);
+	const ayahSubtitle = $derived.by(() => {
+		const cur = player.currentAyah;
+		if (!cur) return '';
+		if (
+			player.startAyah &&
+			player.endAyah &&
+			player.startAyah.surahIndex === player.endAyah.surahIndex
+		) {
+			return `${toArabicNumeral(cur.index)} (${toArabicNumeral(player.startAyah.index)}–${toArabicNumeral(player.endAyah.index)})`;
+		}
+		return `آية ${toArabicNumeral(cur.index)}`;
+	});
 </script>
 
 <aside aria-label="Audio player" style:visibility={visible ? 'hidden' : 'visible' }>
 	<div class="player">
-		<div></div>
+		<div class="player-info">
+			{#if player.currentAyah && currentSurah && currentPage}
+				<a
+					class="now-playing"
+					href={resolve(`/quran?page=${currentPage}`)}
+					aria-label="Go to reciting verse"
+				>
+					<span class="arabic surah-name">{currentSurah.nameArabic}</span>
+					<span class="ayah-meta">{ayahSubtitle}</span>
+				</a>
+			{/if}
+		</div>
 		<div class="player-controls">
 			<button
 				class="btn icon"
@@ -74,6 +106,40 @@
 		border-top: 1px solid var(--border);
 		box-shadow: 0 -4px 16px rgb(0 0 0 / 0.06);
 		padding: 1rem 0;
+	}
+
+	.player-info {
+		min-width: 0;
+		display: flex;
+		align-items: center;
+		margin: auto;
+	}
+
+	.now-playing {
+		display: flex;
+		flex-direction: row;
+		min-width: 0;
+		text-decoration: none;
+		color: inherit;
+		direction: rtl;
+		align-items: baseline;
+		gap: 0.5rem;
+		margin-bottom: 1rem;
+	}
+
+	.surah-name {
+		font-size: 1rem;
+		color: var(--gold);
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+
+	.ayah-meta {
+		font-size: 0.78rem;
+		color: var(--muted);
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
 	}
 
 	.player-controls {

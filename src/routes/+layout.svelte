@@ -8,7 +8,9 @@
 	import QuranSearch from '#lib/components/QuranSearch.svelte';
 	import SettingsOverlay from '#lib/components/SettingsOverlay.svelte';
 	import { player, quranIndexKeeper } from '#lib/quran/data.js';
+	import { toArabicNumeral } from '#lib/quran/format.ts';
 	import { registerMediaSessionHandlers, syncMediaSession } from '#lib/quran/mediaSession.js';
+	import { appState } from '#lib/stores/appState.svelte.js';
 	import { ScreenWakeLock } from '#lib/pwa/wakeLock.js';
 	import { goto } from '$app/navigation';
 	import { Bookmark, Layers, Search, Settings, Star } from '@lucide/svelte';
@@ -32,6 +34,9 @@
 		settings.theme === 'system' ? (prefersDark ? 'dark' : 'light') : settings.theme
 	);
 	const themeColor = $derived(resolvedTheme === 'dark' ? '#1d2226' : '#efe7d6');
+	const readingSurah = $derived(
+		page.url.pathname.includes('/quran') ? quranIndexKeeper.surahForPage(appState.lastPage) : null
+	);
 
 	onMount(() => {
 		const unregisterMediaSession = registerMediaSessionHandlers(player);
@@ -87,8 +92,13 @@
 </svelte:head>
 
 <header class="topbar">
-	<div class="brand">
-		<span class="arabic">القرآن</span>
+	<div class="brand" dir="rtl">
+		{#if readingSurah}
+			<span class="arabic">{readingSurah.nameArabic}</span>
+			<span class="page-badge">ص {toArabicNumeral(appState.lastPage)}</span>
+		{:else}
+			<span class="arabic">القرآن</span>
+		{/if}
 	</div>
 	<nav>
 		<button
@@ -186,27 +196,40 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		padding: 0.75rem 1.25rem;
 		background: var(--surface);
 		border-bottom: 1px solid var(--border);
 	}
 
 	.brand {
-		font-weight: 600;
+		display: flex;
+		align-items: baseline;
+		gap: 0.5rem;
+		min-width: 0;
 		color: var(--text);
-		line-height: 0;
+		margin: 0 auto;
 		margin-bottom: 0.3rem;
 	}
 
 	.brand .arabic {
-		font-size: 1.4rem;
 		color: var(--gold);
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+
+	.page-badge {
+		font-size: 0.82rem;
+		font-weight: 400;
+		color: var(--muted);
+		white-space: nowrap;
 	}
 
 	nav {
 		display: flex;
 		align-items: center;
 		gap: 1rem;
+		
+		padding: 0.75rem 0rem;
+		padding-right: 1rem;
 	}
 
 	.nav-btn {

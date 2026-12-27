@@ -22,6 +22,12 @@ export class QuranIndexKeeper {
 		return this.#surahs[surahIndex - 1];
 	}
 
+	surahForPage(pageNumber: number): SurahIndex | undefined {
+		const entry = this.#pageStarts[pageNumber - 1];
+		if (!entry) return undefined;
+		return this.getSurah(entry[0]);
+	}
+
 	pageForAyah(ayah: Ayah): number {
 		if (this.#pageStarts.length === 0) {
 			return this.getSurah(ayah.surahIndex)?.pageNumber ?? 1;
