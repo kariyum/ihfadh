@@ -37,7 +37,7 @@
 <style>
 	.selection-banner {
 		position: fixed;
-		top: 3.6rem;
+		bottom: 1.5rem;
 		left: 50%;
 		transform: translateX(-50%);
 		z-index: 15;
@@ -66,6 +66,7 @@
 		color: var(--gold);
 		font-weight: 600;
 		white-space: nowrap;
+		margin-bottom: 0.4rem;
 	}
 
 	.prompt {
