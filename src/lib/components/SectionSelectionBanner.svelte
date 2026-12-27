@@ -2,6 +2,8 @@
 	import { quranIndexKeeper } from '#lib/quran/data.ts';
 	import { toArabicNumeral } from '#lib/quran/format.ts';
 	import { sections } from '#lib/stores/sections.svelte.ts';
+	import { cubicOut } from 'svelte/easing';
+	import { fly } from 'svelte/transition';
 
 	const startAyah = $derived(sections.pendingStartAyah);
 	const startLabel = $derived.by(() => {
@@ -23,7 +25,13 @@
 <svelte:window onkeydown={handleKeydown} />
 
 {#if startAyah}
-	<div class="selection-banner" role="status" aria-live="polite">
+	<div
+		class="selection-banner"
+		role="status"
+		aria-live="polite"
+		in:fly={{ y: 64, duration: 380, easing: cubicOut }}
+		out:fly={{ y: 64, duration: 320, easing: cubicOut }}
+	>
 		<div class="banner-text">
 			<span class="arabic start-ref">{startLabel}</span>
 			<span class="prompt">اختر آية النهاية</span>
@@ -38,8 +46,10 @@
 	.selection-banner {
 		position: fixed;
 		bottom: 1.5rem;
-		left: 50%;
-		transform: translateX(-50%);
+		left: 0;
+		right: 0;
+		margin-inline: auto;
+		width: fit-content;
 		z-index: 15;
 		display: flex;
 		align-items: center;

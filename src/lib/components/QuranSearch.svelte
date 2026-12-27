@@ -66,13 +66,15 @@
 </script>
 
 <div
-	class="search-overlay"
+	class="search-overlay fullscreen-overlay"
+	class:open
 	role="dialog"
 	aria-modal="true"
+	aria-hidden={!open}
+	inert={!open}
 	aria-label="البحث في السور والآيات"
 	tabindex="-1"
 	onkeydown={handleKeydown}
-	style:visibility={open ? "visible" : "hidden"}
 >
 	<div class="input-wrap">
 		<button type="button" class="close-btn" onclick={close} aria-label="إغلاق البحث">

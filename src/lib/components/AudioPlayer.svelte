@@ -6,9 +6,10 @@
 	import { settings } from '#lib/stores/settings.svelte.js';
 	import { resolve } from '$app/paths';
 	import { Pause, Play, SkipBack, SkipForward, Square } from '@lucide/svelte';
+	import { cubicOut } from 'svelte/easing';
+	import { fly } from 'svelte/transition';
 
 	const delays = [3, 2.5, 2, 1.5, 1, 0.5, 0];
-	let visible = $derived(sections.isSelecting);
 
 	const currentSurah = $derived(
 		player.currentAyah ? quranIndexKeeper.getSurah(player.currentAyah.surahIndex) : null
@@ -30,8 +31,13 @@
 	});
 </script>
 
-<aside aria-label="Audio player" style:visibility={visible ? 'hidden' : 'visible' }>
-	<div class="player">
+{#if !sections.isSelecting}
+	<aside aria-label="Audio player">
+		<div
+			class="player"
+			in:fly={{ y: 80, duration: 380, easing: cubicOut }}
+			out:fly={{ y: 80, duration: 320, easing: cubicOut }}
+		>
 		<div class="player-info">
 			{#if player.currentAyah && currentSurah && currentPage}
 				<a
@@ -88,10 +94,11 @@
 			</div>
 		</div>
 	</div>
-	{#if player.error}
-		<p class="player-error" role="alert">{player.error}</p>
-	{/if}
-</aside>
+		{#if player.error}
+			<p class="player-error" role="alert">{player.error}</p>
+		{/if}
+	</aside>
+{/if}
 
 <style>
 	.player {

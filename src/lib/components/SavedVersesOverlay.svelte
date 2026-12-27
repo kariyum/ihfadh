@@ -53,14 +53,15 @@
 
 <div
 	bind:this={overlayEl}
-	class="saved-overlay"
+	class="saved-overlay fullscreen-overlay"
+	class:open
 	role="dialog"
 	aria-modal="true"
 	aria-hidden={!open}
+	inert={!open}
 	aria-label={title}
 	tabindex="-1"
 	onkeydown={handleKeydown}
-	style:visibility={open ? 'visible' : 'hidden'}
 >
 	<header class="overlay-header">
 		<button type="button" class="close-btn" onclick={close} aria-label="إغلاق {title}">

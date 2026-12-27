@@ -81,14 +81,15 @@
 
 <div
 	bind:this={overlayEl}
-	class="sections-overlay"
+	class="sections-overlay fullscreen-overlay"
+	class:open
 	role="dialog"
 	aria-modal="true"
 	aria-hidden={!open}
+	inert={!open}
 	aria-label="المقاطع"
 	tabindex="-1"
 	onkeydown={handleKeydown}
-	style:visibility={open ? 'visible' : 'hidden'}
 >
 	<header class="overlay-header">
 		<button type="button" class="close-btn" onclick={close} aria-label="إغلاق المقاطع">

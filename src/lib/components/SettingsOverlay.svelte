@@ -41,16 +41,18 @@
 	}
 </script>
 
-{#if open}
-	<div
-		bind:this={overlayEl}
-		class="settings-overlay"
-		role="dialog"
-		aria-modal="true"
-		aria-labelledby="settings-title"
-		tabindex="-1"
-		onkeydown={handleKeydown}
-	>
+<div
+	bind:this={overlayEl}
+	class="settings-overlay fullscreen-overlay"
+	class:open
+	role="dialog"
+	aria-modal="true"
+	aria-hidden={!open}
+	inert={!open}
+	aria-labelledby="settings-title"
+	tabindex="-1"
+	onkeydown={handleKeydown}
+>
 		<header class="overlay-header">
 			<button type="button" class="close-btn" onclick={close} aria-label="Close settings">
 				<X size="22" />
@@ -120,8 +122,7 @@
 				</div>
 			</section>
 		</div>
-	</div>
-{/if}
+</div>
 
 <style>
 	.settings-overlay {
