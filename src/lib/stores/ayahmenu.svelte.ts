@@ -1,8 +1,7 @@
 import type { Ayah } from '#lib/quran/types.ts';
+import { ContextMenuEvent } from './ayahHighlighter.svelte';
 
 class AyahMenuState {
-	#onHideSubs: (() => void)[] = [];
-
 	selectedAyah: Ayah | null = $state(null);
 	pos_x = $state(0);
 	pos_y = $state(0);
@@ -12,23 +11,21 @@ class AyahMenuState {
 		this.pos_x = x;
 		this.pos_y = y;
 		this.shown = true;
+		if (this.selectedAyah) {
+			ContextMenuEvent.publishApply(this.selectedAyah);
+		}
 	}
 
 	hide() {
 		this.shown = false;
-
-		for (const h of this.#onHideSubs) {
-			h();
-		}
-	}
-
-	onHide(handler: () => void): () => void {
-		this.#onHideSubs.push(handler);
-		return () => (this.#onHideSubs = this.#onHideSubs.filter((x) => x !== handler));
+		ContextMenuEvent.publishUnapply();
 	}
 
 	select(ayah: Ayah) {
 		this.selectedAyah = ayah;
+		if (this.shown) {
+			ContextMenuEvent.publishApply(ayah);
+		}
 	}
 }
 

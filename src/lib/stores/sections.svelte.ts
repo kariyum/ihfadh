@@ -6,6 +6,7 @@ import {
 	type SectionsRepository
 } from '#lib/repositories/index.ts';
 import { SvelteMap } from 'svelte/reactivity';
+import { SectionEvent } from './ayahHighlighter.svelte';
 
 export class SectionsStore {
 	#repo: SectionsRepository;
@@ -69,16 +70,19 @@ export class SectionsStore {
 
 	startSelection(startAyah: Ayah): void {
 		this.#pendingStartAyah = { surahIndex: startAyah.surahIndex, index: startAyah.index };
+        SectionEvent.publishApply(startAyah);
 	}
 
 	cancelSelection(): void {
 		this.#pendingStartAyah = null;
+		SectionEvent.publishUnapply();
 	}
 
 	async completeSelection(endAyah: Ayah): Promise<SectionRecord | null> {
 		const start = this.#pendingStartAyah;
 		if (!start) return null;
 		this.#pendingStartAyah = null;
+		SectionEvent.publishUnapply();
 		return this.add(start, endAyah);
 	}
 }

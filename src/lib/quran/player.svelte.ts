@@ -5,6 +5,7 @@ import { getVerseAudioSource, verseAudioUrl } from './audio';
 import type { QuranIndexKeeper } from './quran';
 import { SilentAudioKeeper } from './silentAudio';
 import type { Ayah } from './types';
+import { RecitingEvent } from '#lib/stores/ayahHighlighter.svelte.ts';
 
 export type PlayerStatus = 'idle' | 'loading' | 'playing' | 'paused';
 
@@ -66,6 +67,7 @@ export class Player {
 		this.#endAyah =
 			saved.endAyah && this.#quranIndexKeeper.isValidAyah(saved.endAyah) ? saved.endAyah : null;
 		this.status = 'paused';
+		RecitingEvent.publishApply(this.currentAyah, this.#endAyah);
 	}
 
 	#persistState() {
@@ -138,6 +140,11 @@ export class Player {
 	}
 
 	private notifyOnRecite(currentAyah: Ayah | null, nextAyah: Ayah | null) {
+		if (nextAyah) {
+			RecitingEvent.publishApply(nextAyah, this.#endAyah);
+		} else {
+			RecitingEvent.publishUnapply();
+		}
 		for (const handler of this.#onReciteHandlers) {
 			handler(currentAyah, nextAyah);
 		}
