@@ -67,4 +67,19 @@ describe('SectionsOverlay.svelte', () => {
 			expect(sections.items).toHaveLength(beforeCount - 1);
 		});
 	});
+
+	it('loads and highlights a section without playing when clicking the section link', async () => {
+		const loadSpy = vi.spyOn(player, 'load').mockResolvedValue();
+		const playSpy = vi.spyOn(player, 'play').mockResolvedValue();
+
+		await sections.add({ surahIndex: 1, index: 1 }, { surahIndex: 1, index: 7 });
+
+		render(SectionsOverlay, { open: true });
+		await tick();
+
+		await page.getByText('الفاتحة ١–٧').click();
+
+		expect(loadSpy).toHaveBeenCalledWith({ surahIndex: 1, index: 1 }, { surahIndex: 1, index: 7 });
+		expect(playSpy).not.toHaveBeenCalled();
+	});
 });

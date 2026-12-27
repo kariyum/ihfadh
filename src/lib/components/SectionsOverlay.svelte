@@ -67,6 +67,12 @@
 		return `ص ${toArabicNumeral(startPage)}–${toArabicNumeral(endPage)}`;
 	}
 
+	function loadSection(event: MouseEvent, section: SectionRecord, startPage: number) {
+		event.preventDefault();
+		void player.load(section.start, section.end);
+		void goto(resolve(`/quran?page=${startPage}`));
+	}
+
 	function playSection(section: SectionRecord, startPage: number) {
 		void player.play(section.start, section.end);
 		void goto(resolve(`/quran?page=${startPage}`));
@@ -103,7 +109,11 @@
 					{@const endPage = quranIndexKeeper.pageForAyah(item.end)}
 					<li>
 						<div class="section-card">
-							<a class="section-link" href={resolve(`/quran?page=${startPage}`)}>
+							<a
+								class="section-link"
+								href={resolve(`/quran?page=${startPage}`)}
+								onclick={(event) => loadSection(event, item, startPage)}
+							>
 								<div class="section-header">
 									<span class="arabic section-label">{formatSectionLabel(item)}</span>
 									<span class="section-page">{formatPageRange(startPage, endPage)}</span>

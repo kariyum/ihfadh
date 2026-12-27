@@ -93,6 +93,19 @@ export class Player {
 		await this.#startPlayback(ayah, ayah, lastAyah);
 	}
 
+	async load(ayah: Ayah, lastAyah: Ayah | null = null) {
+		this.#silentAudio?.pause();
+		await this.#stopInternal(false);
+		this.#startAyah = ayah;
+		this.currentAyah = ayah;
+		this.#endAyah = lastAyah;
+		this.#hasActiveSession = false;
+		this.status = 'paused';
+		this.error = null;
+		this.#persistState();
+		this.notifyOnRecite(null, this.currentAyah);
+	}
+
 	get currentAyahPosition(): number {
 		if (!this.#audioContext || !this.currentAyahDuration) return 0;
 		const elapsed = this.#audioContext.currentTime - this.#currentAyahStartTime;
