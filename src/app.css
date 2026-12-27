@@ -10,6 +10,7 @@
 	--accent-soft: light-dark(#ebe0c5, #2e281a);
 	--gold: light-dark(#946b1a, #d9b65a);
 	--ayah-highlight: light-dark(rgb(212 162 42 / 0.24), rgb(249 240 95 / 0.15));
+	--ayah-range-highlight: light-dark(rgb(125 109 45 / 0.14), rgb(96 185 168 / 0.12));
 	-webkit-tap-highlight-color: transparent;
 	-webkit-user-select: none;
 	-webkit-touch-callout: none;

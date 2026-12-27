@@ -28,14 +28,19 @@ export class RecitingEvent extends HighlighterEvent {
 
 	private constructor(
 		type: EventType,
-		readonly startAyah?: Ayah,
+		readonly currentAyah?: Ayah,
+		readonly startAyah: Ayah | null = null,
 		readonly endAyah: Ayah | null = null
 	) {
 		super(type);
 	}
 
-	static publishApply(startAyah: Ayah, endAyah: Ayah | null = null) {
-		ayahHighlighter.handleEvent(new RecitingEvent('apply', startAyah, endAyah));
+	static publishApply(
+		currentAyah: Ayah,
+		startAyah: Ayah | null = null,
+		endAyah: Ayah | null = null
+	) {
+		ayahHighlighter.handleEvent(new RecitingEvent('apply', currentAyah, startAyah, endAyah));
 	}
 
 	static publishUnapply() {
@@ -43,18 +48,24 @@ export class RecitingEvent extends HighlighterEvent {
 	}
 
 	apply() {
-		if (!this.startAyah) return;
-		this.highlight(this.startAyah);
-		if (this.endAyah) {
-			this.highlight(this.endAyah);
+		if (this.startAyah && this.endAyah) {
+			for (const el of quranSvgs.inRange(this.startAyah, this.endAyah)) {
+				el.setAttribute('data-reciting-range', 'true');
+			}
+		}
+		if (this.currentAyah) {
+			this.highlight(this.currentAyah);
 		}
 	}
 
 	unapply() {
-		if (!this.startAyah) return;
-		this.dim(this.startAyah);
-		if (this.endAyah) {
-			this.dim(this.endAyah);
+		if (this.startAyah && this.endAyah) {
+			for (const el of quranSvgs.inRange(this.startAyah, this.endAyah)) {
+				el.removeAttribute('data-reciting-range');
+			}
+		}
+		if (this.currentAyah) {
+			this.dim(this.currentAyah);
 		}
 	}
 }

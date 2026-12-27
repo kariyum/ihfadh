@@ -67,7 +67,7 @@ export class Player {
 		this.#endAyah =
 			saved.endAyah && this.#quranIndexKeeper.isValidAyah(saved.endAyah) ? saved.endAyah : null;
 		this.status = 'paused';
-		RecitingEvent.publishApply(this.currentAyah, this.#endAyah);
+		RecitingEvent.publishApply(this.currentAyah, this.#startAyah, this.#endAyah);
 	}
 
 	#persistState() {
@@ -141,7 +141,7 @@ export class Player {
 
 	private notifyOnRecite(currentAyah: Ayah | null, nextAyah: Ayah | null) {
 		if (nextAyah) {
-			RecitingEvent.publishApply(nextAyah, this.#endAyah);
+			RecitingEvent.publishApply(nextAyah, this.#startAyah, this.#endAyah);
 		} else {
 			RecitingEvent.publishUnapply();
 		}

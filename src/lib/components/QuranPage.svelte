@@ -83,7 +83,12 @@
 		fill: var(--ayah-highlight);
 		fill-opacity: 0;
 	}
+	:global(.ayahPolygon[data-reciting-range='true']) {
+		fill: var(--ayah-range-highlight);
+		fill-opacity: 1;
+	}
 	:global(.ayahPolygon[aria-pressed='true']) {
+		fill: var(--ayah-highlight);
 		fill-opacity: 1;
 	}
 	:global(.ayahPolygon[data-section-start='true']) {
