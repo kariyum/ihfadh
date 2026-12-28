@@ -19,15 +19,19 @@
 	);
 	const ayahSubtitle = $derived.by(() => {
 		const cur = player.currentAyah;
-		if (!cur) return '';
+		if (!cur) return {};
 		if (
 			player.startAyah &&
 			player.endAyah &&
 			player.startAyah.surahIndex === player.endAyah.surahIndex
 		) {
-			return `${toArabicNumeral(cur.index)} (${toArabicNumeral(player.startAyah.index)}–${toArabicNumeral(player.endAyah.index)})`;
+			return {
+				cur: toArabicNumeral(cur.index),
+				start: toArabicNumeral(player.startAyah.index),
+				end: toArabicNumeral(player.endAyah.index)
+			};
 		}
-		return `آية ${toArabicNumeral(cur.index)}`;
+		return { cur: toArabicNumeral(cur.index) };
 	});
 </script>
 
@@ -38,62 +42,64 @@
 			in:fly={{ y: 80, duration: 380, easing: cubicOut }}
 			out:fly={{ y: 80, duration: 320, easing: cubicOut }}
 		>
-		<div class="player-info">
-			{#if player.currentAyah && currentSurah && currentPage}
-				<a
-					class="now-playing"
-					href={resolve(`/quran?page=${currentPage}`)}
-					aria-label="Go to reciting verse"
-				>
-					<span class="arabic surah-name">{currentSurah.nameArabic}</span>
-					<span class="ayah-meta">{ayahSubtitle}</span>
-				</a>
-			{/if}
-		</div>
-		<div class="player-controls">
-			<button
-				class="btn icon"
-				onclick={() => player.previous()}
-				aria-label="Previous verse"
-				disabled={!player.currentAyah || player.status === 'loading'}
-			>
-				<SkipBack />
-			</button>
-			<button
-				class="btn icon primary"
-				onclick={() => player.toggle()}
-				aria-label={player.status === 'playing' ? 'Pause' : 'Play'}
-				disabled={player.status === 'loading'}
-			>
-				{#if player.status == 'playing'}
-					<Pause />
-				{:else}
-					<Play />
+			<div class="player-info">
+				{#if player.currentAyah && currentSurah && currentPage}
+					<a
+						class="now-playing"
+						href={resolve(`/quran?page=${currentPage}`)}
+						aria-label="Go to reciting verse"
+					>
+						<span class="arabic surah-name">{currentSurah.nameArabic}</span>
+						<span class="ayah-meta arabic">
+							آية {ayahSubtitle.cur}
+						</span>
+					</a>
 				{/if}
-			</button>
-			<button
-				class="btn icon"
-				onclick={() => player.next()}
-				aria-label="Next verse"
-				disabled={!player.currentAyah || player.status === 'loading'}
-			>
-				<SkipForward />
-			</button>
-		</div>
-		<div class="player-extras">
-			<button class="btn icon" onclick={() => player.stop()} aria-label="Stop">
-				<Square />
-			</button>
-			<div class="delay-wheel" aria-label="Delay between replays">
-				<OptionsWheel
-					options={delays}
-					selectedIndex={Math.max(0, delays.indexOf(settings.loopDelay))}
-					format={(d) => (d === 0 ? 'Off' : `${d}s`)}
-					onchange={(d) => settings.setLoopDelay(d)}
-				/>
+			</div>
+			<div class="player-controls">
+				<button
+					class="btn icon"
+					onclick={() => player.previous()}
+					aria-label="Previous verse"
+					disabled={!player.currentAyah || player.status === 'loading'}
+				>
+					<SkipBack />
+				</button>
+				<button
+					class="btn icon primary"
+					onclick={() => player.toggle()}
+					aria-label={player.status === 'playing' ? 'Pause' : 'Play'}
+					disabled={player.status === 'loading'}
+				>
+					{#if player.status == 'playing'}
+						<Pause />
+					{:else}
+						<Play />
+					{/if}
+				</button>
+				<button
+					class="btn icon"
+					onclick={() => player.next()}
+					aria-label="Next verse"
+					disabled={!player.currentAyah || player.status === 'loading'}
+				>
+					<SkipForward />
+				</button>
+			</div>
+			<div class="player-extras">
+				<button class="btn icon" onclick={() => player.stop()} aria-label="Stop">
+					<Square />
+				</button>
+				<div class="delay-wheel" aria-label="Delay between replays">
+					<OptionsWheel
+						options={delays}
+						selectedIndex={Math.max(0, delays.indexOf(settings.loopDelay))}
+						format={(d) => (d === 0 ? 'Off' : `${d}s`)}
+						onchange={(d) => settings.setLoopDelay(d)}
+					/>
+				</div>
 			</div>
 		</div>
-	</div>
 		{#if player.error}
 			<p class="player-error" role="alert">{player.error}</p>
 		{/if}
@@ -145,7 +151,6 @@
 		font-size: 0.78rem;
 		color: var(--muted);
 		white-space: nowrap;
-		overflow: hidden;
 		text-overflow: ellipsis;
 	}
 

@@ -54,7 +54,7 @@
 	tabindex="-1"
 	onkeydown={handleKeydown}
 >
-	<header class="overlay-header">
+	<header class="overlay-header arabic">
 		<h1 id="settings-title">الإعدادات</h1>
 		<button type="button" class="close-btn" onclick={close} aria-label="إغلاق الإعدادات">
 			<X size="22" />
@@ -154,15 +154,16 @@
 		align-items: center;
 		justify-content: center;
 		padding: 0;
-		padding-top: 0.2rem;
 		border-radius: 50%;
 		flex-shrink: 0;
 	}
 
 	h1 {
 		font-size: 1.2rem;
-		font-weight: 500;
+		font-weight: 400;
+		line-height: 1.2;
 		margin: 0;
+		transform: translateY(-0.28em);
 	}
 
 	.settings-content {

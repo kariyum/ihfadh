@@ -55,6 +55,17 @@ export function clampPage(page: number): number {
 	return Math.min(PAGE_COUNT, Math.max(1, Math.trunc(page)));
 }
 
+export function parsePageParam(pageParam: string | null): number {
+	if (pageParam === null) {
+		return appState.lastPage - 1;
+	}
+	const parsed = Number(pageParam);
+	if (isNaN(parsed)) {
+		return appState.lastPage - 1;
+	}
+	return clampPage(parsed) - 1;
+}
+
 function load(): StoredAppState {
 	if (!browser) return { ...defaults };
 	try {

@@ -7,13 +7,13 @@
 	import type { LayoutProps } from './$types';
 	import QuranSearch from '#lib/components/QuranSearch.svelte';
 	import SettingsOverlay from '#lib/components/SettingsOverlay.svelte';
-	import { player, quranIndexKeeper } from '#lib/quran/data.js';
+	import { player, quranIndexKeeper, pageJuz } from '#lib/quran/data.js';
 	import { toArabicNumeral } from '#lib/quran/format.ts';
 	import { registerMediaSessionHandlers, syncMediaSession } from '#lib/quran/mediaSession.js';
-	import { appState } from '#lib/stores/appState.svelte.js';
+	import { appState, parsePageParam } from '#lib/stores/appState.svelte.js';
 	import { ScreenWakeLock } from '#lib/pwa/wakeLock.js';
 	import { goto } from '$app/navigation';
-	import { Menu, Search } from '@lucide/svelte';
+	import { Menu } from '@lucide/svelte';
 	import AudioPlayer from '#lib/components/AudioPlayer.svelte';
 	import AyahMenu from '#lib/components/AyahMenu.svelte';
 	import NavMenuOverlay from '#lib/components/NavMenuOverlay.svelte';
@@ -38,6 +38,10 @@
 	const readingSurah = $derived(
 		page.url.pathname.includes('/quran') ? quranIndexKeeper.surahForPage(appState.lastPage) : null
 	);
+	const juzNumber = $derived.by(() => {
+		const pageNumber = parsePageParam(page.url.searchParams.get('page'));
+		return pageJuz.at(pageNumber);
+	});
 
 	onMount(() => {
 		const unregisterMediaSession = registerMediaSessionHandlers(player);
@@ -93,7 +97,13 @@
 </svelte:head>
 
 <header class="topbar">
-	<div class="brand" dir="rtl">
+	<div class="juz arabic" dir="rtl">
+		{#if juzNumber !== undefined}
+			<span>الجزء</span>
+			<span>{toArabicNumeral(juzNumber)}</span>
+		{/if}
+	</div>
+	<div class="brand arabic" dir="rtl">
 		{#if readingSurah}
 			<span class="arabic">{readingSurah.nameArabic}</span>
 			<span class="page-badge">ص {toArabicNumeral(appState.lastPage)}</span>
@@ -157,11 +167,23 @@
 		width: 100%;
 		top: 0;
 		z-index: 1;
-		display: flex;
+		display: grid;
+		grid-template-columns: 1fr auto 1fr;
 		align-items: center;
-		justify-content: space-between;
 		background: var(--surface);
 		border-bottom: 1px solid var(--border);
+	}
+
+	.juz {
+		justify-self: start;
+		display: inline-flex;
+		align-items: baseline;
+		gap: 0.25rem;
+		padding-left: 1rem;
+		margin-bottom: 0.25rem;
+		font-size: 0.85rem;
+		color: var(--muted);
+		white-space: nowrap;
 	}
 
 	.brand {
@@ -188,6 +210,7 @@
 	}
 
 	nav {
+		justify-self: end;
 		display: flex;
 		align-items: center;
 		gap: 1rem;

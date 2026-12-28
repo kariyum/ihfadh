@@ -63,11 +63,11 @@
 	tabindex="-1"
 	onkeydown={handleKeydown}
 >
-	<header class="overlay-header">
+	<header class="overlay-header arabic">
+		<h1>{title}</h1>
 		<button type="button" class="close-btn" onclick={close} aria-label="إغلاق {title}">
 			<X size="22" />
 		</button>
-		<h1>{title}</h1>
 	</header>
 
 	<div class="overlay-content">
@@ -134,6 +134,7 @@
 	.overlay-header {
 		display: flex;
 		align-items: center;
+		justify-content: space-between;
 		gap: 0.75rem;
 		padding: 0.6rem 1rem;
 		background: var(--surface);
@@ -148,17 +149,16 @@
 		align-items: center;
 		justify-content: center;
 		padding: 0;
-		padding-top: 0.2rem;
 		border-radius: 50%;
 		flex-shrink: 0;
 	}
 
 	h1 {
 		font-size: 1.2rem;
-		font-weight: 500;
+		font-weight: 400;
+		line-height: 1.2;
 		margin: 0;
-		direction: rtl;
-		margin-left: auto;
+		transform: translateY(-0.28em);
 	}
 
 	.overlay-content {

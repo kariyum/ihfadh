@@ -14,7 +14,7 @@
 	};
 
 	const destinations: MenuDestination[] = [
-	    { overlay: 'quranSearch', label: 'ابحث', icon: Search },
+		{ overlay: 'quranSearch', label: 'ابحث', icon: Search },
 		{ overlay: 'sections', label: 'المقاطع', icon: Layers },
 		{ overlay: 'favorites', label: 'المفضلة', icon: Star },
 		{ overlay: 'bookmarks', label: 'العلامات المرجعية', icon: Bookmark },
@@ -52,14 +52,14 @@
 		void goto('', {
 			state: { overlay },
 			shallow: true,
-			replace: true,
+			replace: true
 		});
 	}
 </script>
 
 <div
 	bind:this={overlayEl}
-	class="nav-menu-overlay fullscreen-overlay"
+	class="nav-menu-overlay fullscreen-overlay arabic"
 	class:open
 	dir="rtl"
 	role="dialog"
@@ -120,7 +120,6 @@
 		align-items: center;
 		justify-content: center;
 		padding: 0;
-		padding-top: 0.2rem;
 		border-radius: 50%;
 		flex-shrink: 0;
 	}
@@ -128,7 +127,9 @@
 	h1 {
 		font-size: 1.2rem;
 		font-weight: 400;
+		line-height: 1.2;
 		margin: 0;
+		transform: translateY(-0.28em);
 	}
 
 	.menu-content {
@@ -161,6 +162,15 @@
 		text-align: right;
 		touch-action: manipulation;
 		transition: background-color 100ms ease;
+	}
+
+	.menu-item :global(svg) {
+		flex-shrink: 0;
+	}
+
+	.menu-item span {
+		line-height: 1.2;
+		transform: translateY(-0.28em);
 	}
 
 	.menu-item:hover,

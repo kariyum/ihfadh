@@ -1,7 +1,7 @@
 <script lang="ts">
 	import QuranPage from '#lib/components/QuranPage.svelte';
 	import { player, quranIndexKeeper } from '#lib/quran/data.js';
-	import { appState, clampPage, PAGE_COUNT } from '#lib/stores/appState.svelte.js';
+	import { appState, clampPage, PAGE_COUNT, parsePageParam } from '#lib/stores/appState.svelte.js';
 	import { settings } from '#lib/stores/settings.svelte.js';
 	import { goto } from '$app/navigation';
 	import { asset, resolve } from '$app/paths';
@@ -28,15 +28,7 @@
 	}
 
 	let pageNumber = $derived.by(() => {
-		const pageParam = page.url.searchParams.get('page');
-		if (pageParam === null) {
-			return appState.lastPage - 1;
-		}
-		const parsed = Number(pageParam);
-		if (isNaN(parsed)) {
-			return appState.lastPage - 1;
-		}
-		return clampPage(parsed) - 1;
+		return parsePageParam(page.url.searchParams.get('page'));
 	});
 
 	$effect(() => {
