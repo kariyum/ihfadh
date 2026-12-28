@@ -13,9 +13,10 @@
 	import { appState } from '#lib/stores/appState.svelte.js';
 	import { ScreenWakeLock } from '#lib/pwa/wakeLock.js';
 	import { goto } from '$app/navigation';
-	import { Bookmark, Layers, Search, Settings, Star } from '@lucide/svelte';
+	import { Menu, Search } from '@lucide/svelte';
 	import AudioPlayer from '#lib/components/AudioPlayer.svelte';
 	import AyahMenu from '#lib/components/AyahMenu.svelte';
+	import NavMenuOverlay from '#lib/components/NavMenuOverlay.svelte';
 	import SectionSelectionBanner from '#lib/components/SectionSelectionBanner.svelte';
 	import SectionsOverlay from '#lib/components/SectionsOverlay.svelte';
 	import { settings } from '#lib/stores/settings.svelte.js';
@@ -102,60 +103,23 @@
 	</div>
 	<nav>
 		<button
-			class="menu-btn"
-			aria-label="View sections"
-			onclick={() => {
-				goto('', {
-					state: { overlay: 'sections' },
-					shallow: true
-				});
-			}}><Layers size="22" /></button
-		>
-		<button
-			class="menu-btn"
-			aria-label="View favorites"
-			onclick={() => {
-				goto('', {
-					state: { overlay: 'favorites' },
-					shallow: true
-				});
-			}}><Star size="22" /></button
-		>
-		<button
-			class="menu-btn"
-			aria-label="View bookmarks"
-			onclick={() => {
-				goto('', {
-					state: { overlay: 'bookmarks' },
-					shallow: true
-				});
-			}}><Bookmark size="22" /></button
-		>
-		<button
-			class="menu-btn"
-			aria-label="Search surahs and verses"
-			onclick={() => {
-				goto('', {
-					state: { overlay: 'quranSearch' },
-					shallow: true
-				});
-			}}><Search size="22" /></button
-		>
-		<button
 			type="button"
 			class="menu-btn"
-			aria-label="Settings"
+			aria-label="Open menu"
 			onclick={() => {
+				// eslint-disable-next-line svelte/no-navigation-without-resolve -- shallow routing keeps current URL
 				goto('', {
-					state: { overlay: 'settings' },
+					state: { overlay: 'menu' },
 					shallow: true
 				});
 			}}
 		>
-			<Settings size="22" />
+			<Menu size="22" />
 		</button>
 	</nav>
 </header>
+
+<NavMenuOverlay open={Boolean(page.state.overlay == 'menu')} />
 
 <SectionsOverlay open={Boolean(page.state.overlay == 'sections')} />
 
@@ -227,7 +191,7 @@
 		display: flex;
 		align-items: center;
 		gap: 1rem;
-		
+
 		padding: 0.75rem 0rem;
 		padding-right: 1rem;
 	}

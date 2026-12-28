@@ -180,7 +180,7 @@
 
 	h1 {
 		font-size: 1.2rem;
-		font-weight: 600;
+		font-weight: 500;
 		margin: 0;
 		direction: rtl;
 		margin-left: auto;

@@ -121,14 +121,9 @@ button {
 }
 
 .fullscreen-overlay {
-	transform: translateY(12px);
 	opacity: 0;
 	visibility: hidden;
 	pointer-events: none;
-	transition:
-		transform 90ms cubic-bezier(0.22, 1, 0.36, 1),
-		opacity 90ms ease,
-		visibility 0s linear 90ms;
 }
 
 .fullscreen-overlay.open {
@@ -136,10 +131,6 @@ button {
 	opacity: 1;
 	visibility: visible;
 	pointer-events: auto;
-	transition:
-		transform 90ms cubic-bezier(0.22, 1, 0.36, 1),
-		opacity 90ms ease,
-		visibility 0s linear 0s;
 }
 
 @media (prefers-reduced-motion: reduce) {
