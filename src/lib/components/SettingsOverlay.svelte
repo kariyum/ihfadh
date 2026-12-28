@@ -63,7 +63,7 @@
 
 	<div class="settings-content">
 		<section>
-			<h2>المظهر</h2>
+			<h2 class="arabic">المظهر</h2>
 			<div class="theme-options" role="radiogroup" aria-label="المظهر">
 				{#each themes as theme (theme.id)}
 					<label class="theme-option" class:selected={settings.theme === theme.id}>
@@ -75,8 +75,8 @@
 							onchange={() => settings.setTheme(theme.id)}
 						/>
 						<div class="theme-option-label">
-							<theme.icon size="22" />
-							<span>{theme.label}</span>
+							<theme.icon size="18" />
+							<span class="arabic shift-up">{theme.label}</span>
 						</div>
 					</label>
 				{/each}
@@ -84,8 +84,8 @@
 		</section>
 
 		<section>
-			<h2>القارئ</h2>
-			<div class="options" role="radiogroup" aria-label="القارئ">
+			<h2 class="arabic">القارئ</h2>
+			<div class="options arabic" role="radiogroup" aria-label="القارئ">
 				{#each reciters as reciter (reciter.id)}
 					<label class="option" class:selected={settings.reciterId === reciter.id}>
 						<input
@@ -95,22 +95,22 @@
 							checked={settings.reciterId === reciter.id}
 							onchange={() => settings.setReciter(reciter.id)}
 						/>
-						<span>{reciter.nameArabic}</span>
+						<span class="shift-up">{reciter.nameArabic}</span>
 					</label>
 				{/each}
 			</div>
 		</section>
 
 		<section>
-			<h2>التلاوة</h2>
-			<div class="options">
+			<h2 class="arabic">التلاوة</h2>
+			<div class="options arabic">
 				<label class="toggle">
 					<input
 						type="checkbox"
 						checked={settings.autoPageTurn}
 						onchange={(event) => settings.setAutoPageTurn(event.currentTarget.checked)}
 					/>
-					<span>تقليب الصفحات تلقائيًا مع تقدم التلاوة</span>
+					<span class="shift-up">تقليب الصفحات تلقائيًا مع تقدم التلاوة</span>
 				</label>
 				<label class="toggle">
 					<input
@@ -118,7 +118,7 @@
 						checked={settings.keepScreenAwake}
 						onchange={(event) => settings.setKeepScreenAwake(event.currentTarget.checked)}
 					/>
-					<span>إبقاء الشاشة مضاءة أثناء القراءة أو التلاوة</span>
+					<span class="shift-up">إبقاء الشاشة مضاءة أثناء القراءة أو التلاوة</span>
 				</label>
 			</div>
 		</section>
@@ -173,7 +173,7 @@
 
 	h2 {
 		font-size: 1rem;
-		font-weight: 600;
+		font-weight: 400;
 		margin: 0 0 0.5rem;
 	}
 

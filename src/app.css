@@ -74,6 +74,11 @@ button {
 	unicode-bidi: embed;
 }
 
+.shift-up {
+	transform: translateY(-0.28em);
+	line-height: 1.2rem;
+}
+
 .btn {
 	display: inline-flex;
 	align-items: center;
@@ -116,7 +121,7 @@ button {
 }
 
 .filled-icon {
-    color: var(--accent);
+	color: var(--accent);
 	fill: var(--accent);
 }
 
