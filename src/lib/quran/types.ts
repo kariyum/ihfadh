@@ -12,6 +12,7 @@ export type ReciterId = 'sudais' | 'ali-jaber';
 export type Reciter = {
 	id: ReciterId;
 	name: string;
+	nameArabic: string;
 	folder: string;
 };
 

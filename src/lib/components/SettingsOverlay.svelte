@@ -14,9 +14,9 @@
 	let overlayEl: HTMLDivElement | undefined = $state();
 
 	const themes: { id: Theme; label: string; icon: LucideIcon }[] = [
-		{ id: 'system', label: 'System', icon: SunMoon },
-		{ id: 'dark', label: 'Dark', icon: Moon },
-		{ id: 'light', label: 'Cream', icon: Sun }
+		{ id: 'system', label: 'النظام', icon: SunMoon },
+		{ id: 'dark', label: 'داكن', icon: Moon },
+		{ id: 'light', label: 'فاتح', icon: Sun }
 	];
 
 	$effect(() => {
@@ -45,6 +45,7 @@
 	bind:this={overlayEl}
 	class="settings-overlay fullscreen-overlay"
 	class:open
+	dir="rtl"
 	role="dialog"
 	aria-modal="true"
 	aria-hidden={!open}
@@ -53,75 +54,75 @@
 	tabindex="-1"
 	onkeydown={handleKeydown}
 >
-		<header class="overlay-header">
-			<button type="button" class="close-btn" onclick={close} aria-label="Close settings">
-				<X size="22" />
-			</button>
-			<h1 id="settings-title">Settings</h1>
-		</header>
+	<header class="overlay-header">
+		<h1 id="settings-title">الإعدادات</h1>
+		<button type="button" class="close-btn" onclick={close} aria-label="إغلاق الإعدادات">
+			<X size="22" />
+		</button>
+	</header>
 
-		<div class="settings-content">
-			<section>
-				<h2>Theme</h2>
-				<div class="theme-options" role="radiogroup" aria-label="Theme">
-					{#each themes as theme (theme.id)}
-						<label class="theme-option" class:selected={settings.theme === theme.id}>
-							<input
-								type="radio"
-								name="theme"
-								value={theme.id}
-								checked={settings.theme === theme.id}
-								onchange={() => settings.setTheme(theme.id)}
-							/>
-							<div class="theme-option-label">
-								<theme.icon size="22" />
-								<span>{theme.label}</span>
-							</div>
-						</label>
-					{/each}
-				</div>
-			</section>
-
-			<section>
-				<h2>Reciter</h2>
-				<div class="options" role="radiogroup" aria-label="Reciter">
-					{#each reciters as reciter (reciter.id)}
-						<label class="option" class:selected={settings.reciterId === reciter.id}>
-							<input
-								type="radio"
-								name="reciter"
-								value={reciter.id}
-								checked={settings.reciterId === reciter.id}
-								onchange={() => settings.setReciter(reciter.id)}
-							/>
-							<span>{reciter.name}</span>
-						</label>
-					{/each}
-				</div>
-			</section>
-
-			<section>
-				<h2>Playback</h2>
-				<div class="options">
-					<label class="toggle">
+	<div class="settings-content">
+		<section>
+			<h2>المظهر</h2>
+			<div class="theme-options" role="radiogroup" aria-label="المظهر">
+				{#each themes as theme (theme.id)}
+					<label class="theme-option" class:selected={settings.theme === theme.id}>
 						<input
-							type="checkbox"
-							checked={settings.autoPageTurn}
-							onchange={(event) => settings.setAutoPageTurn(event.currentTarget.checked)}
+							type="radio"
+							name="theme"
+							value={theme.id}
+							checked={settings.theme === theme.id}
+							onchange={() => settings.setTheme(theme.id)}
 						/>
-						<span>Automatically turn pages as recitation progresses</span>
+						<div class="theme-option-label">
+							<theme.icon size="22" />
+							<span>{theme.label}</span>
+						</div>
 					</label>
-					<label class="toggle">
+				{/each}
+			</div>
+		</section>
+
+		<section>
+			<h2>القارئ</h2>
+			<div class="options" role="radiogroup" aria-label="القارئ">
+				{#each reciters as reciter (reciter.id)}
+					<label class="option" class:selected={settings.reciterId === reciter.id}>
 						<input
-							type="checkbox"
-							checked={settings.keepScreenAwake}
-							onchange={(event) => settings.setKeepScreenAwake(event.currentTarget.checked)}
+							type="radio"
+							name="reciter"
+							value={reciter.id}
+							checked={settings.reciterId === reciter.id}
+							onchange={() => settings.setReciter(reciter.id)}
 						/>
-						<span>Keep screen awake while reading or reciting</span>
+						<span>{reciter.nameArabic}</span>
 					</label>
-				</div>
-			</section>
-		</div>
+				{/each}
+			</div>
+		</section>
+
+		<section>
+			<h2>التلاوة</h2>
+			<div class="options">
+				<label class="toggle">
+					<input
+						type="checkbox"
+						checked={settings.autoPageTurn}
+						onchange={(event) => settings.setAutoPageTurn(event.currentTarget.checked)}
+					/>
+					<span>تقليب الصفحات تلقائيًا مع تقدم التلاوة</span>
+				</label>
+				<label class="toggle">
+					<input
+						type="checkbox"
+						checked={settings.keepScreenAwake}
+						onchange={(event) => settings.setKeepScreenAwake(event.currentTarget.checked)}
+					/>
+					<span>إبقاء الشاشة مضاءة أثناء القراءة أو التلاوة</span>
+				</label>
+			</div>
+		</section>
+	</div>
 </div>
 
 <style>
@@ -139,7 +140,7 @@
 	.overlay-header {
 		display: flex;
 		align-items: center;
-		gap: 0.75rem;
+		justify-content: space-between;
 		padding: 0.6rem 1rem;
 		background: var(--surface);
 		border-bottom: 1px solid var(--border);
@@ -160,6 +161,7 @@
 
 	h1 {
 		font-size: 1.2rem;
+		font-weight: 500;
 		margin: 0;
 	}
 
