@@ -26,7 +26,7 @@
 		el.addEventListener('contextmenu', (event) => {
 			event.preventDefault();
 			ayahMenuState.select(ayah);
-			ayahMenuState.showAt(event.clientX, event.clientY);
+			ayahMenuState.showNear(event.clientX, event.clientY);
 		});
 	}
 </script>

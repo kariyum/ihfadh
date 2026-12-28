@@ -3,13 +3,13 @@ import { ContextMenuEvent } from './ayahHighlighter.svelte';
 
 class AyahMenuState {
 	selectedAyah: Ayah | null = $state(null);
-	pos_x = $state(0);
-	pos_y = $state(0);
+	anchorX = $state(0);
+	anchorY = $state(0);
 	shown = $state(false);
 
-	showAt(x: number, y: number) {
-		this.pos_x = x;
-		this.pos_y = y;
+	showNear(x: number, y: number) {
+		this.anchorX = x;
+		this.anchorY = y;
 		this.shown = true;
 		if (this.selectedAyah) {
 			ContextMenuEvent.publishApply(this.selectedAyah);

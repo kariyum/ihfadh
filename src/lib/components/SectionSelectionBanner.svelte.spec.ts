@@ -57,7 +57,7 @@ describe('Section selection flow', () => {
 
 	it('replaces Mark start/last ayah with Define section in AyahMenu', async () => {
 		ayahMenuState.select({ surahIndex: 1, index: 3 });
-		ayahMenuState.showAt(200, 200);
+		ayahMenuState.showNear(200, 200);
 		render(AyahMenu);
 
 		await expect
@@ -67,7 +67,7 @@ describe('Section selection flow', () => {
 			.element(page.getByRole('button', { name: 'Mark last ayah' }))
 			.not.toBeInTheDocument();
 
-		await page.getByRole('button', { name: 'Define section' }).click();
+		await page.getByRole('button', { name: 'تحديد مقطع' }).click();
 		expect(sections.pendingStartAyah).toEqual({ surahIndex: 1, index: 3 });
 		expect(goto).toHaveBeenCalledWith('', { state: { sectionSelection: true }, shallow: true });
 		expect(ayahMenuState.shown).toBe(false);
