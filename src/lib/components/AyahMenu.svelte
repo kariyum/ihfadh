@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { placeMenu } from '#lib/components/menuPlacement.ts';
 	import { player } from '#lib/quran/data.ts';
 	import { ayahMenuState } from '#lib/stores/ayahmenu.svelte.ts';
 	import { bookmarks } from '#lib/stores/bookmarks.svelte.ts';
@@ -7,34 +8,8 @@
 	import { goto } from '$app/navigation';
 	import { Bookmark, Layers, Play, Repeat, Star } from '@lucide/svelte';
 
-	const EDGE_MARGIN = 12;
-	const TOP_MARGIN = 60;
-	const BOTTOM_MARGIN = 88;
-	const ANCHOR_GAP = 14;
-
-	let menuWidth = $state(220);
-	let menuHeight = $state(144);
-	let viewportWidth = $state<number>(390);
-	let viewportHeight = $state<number>(844);
-
 	const isFavorite = $derived(favorites.has(ayahMenuState.selectedAyah));
 	const isBookmarked = $derived(bookmarks.has(ayahMenuState.selectedAyah));
-
-	const position = $derived.by(() => {
-		const maxLeft = Math.max(EDGE_MARGIN, viewportWidth - menuWidth - EDGE_MARGIN);
-		const left = Math.min(Math.max(ayahMenuState.anchorX - menuWidth / 2, EDGE_MARGIN), maxLeft);
-
-		const aboveTop = ayahMenuState.anchorY - menuHeight - ANCHOR_GAP;
-		const belowTop = ayahMenuState.anchorY + ANCHOR_GAP;
-		const fitsAbove = aboveTop >= TOP_MARGIN;
-		const placement = fitsAbove ? 'above' : 'below';
-		const preferredTop = fitsAbove ? aboveTop : belowTop;
-
-		const maxTop = Math.max(TOP_MARGIN, viewportHeight - menuHeight - BOTTOM_MARGIN);
-		const top = Math.min(Math.max(preferredTop, TOP_MARGIN), maxTop);
-
-		return { left, top, placement };
-	});
 
 	function handleKeydown(event: KeyboardEvent) {
 		if (event.key === 'Escape' && ayahMenuState.shown) {
@@ -64,26 +39,18 @@
 	};
 </script>
 
-<svelte:window
-	bind:innerWidth={viewportWidth}
-	bind:innerHeight={viewportHeight}
-	onkeydown={handleKeydown}
-/>
+<svelte:window onkeydown={handleKeydown} />
 
 <div
 	class="main"
 	class:open={ayahMenuState.shown}
 	dir="rtl"
 	data-ayah-menu
-	data-placement={position.placement}
 	role="menu"
 	aria-hidden={!ayahMenuState.shown}
 	tabindex="-1"
-	bind:offsetWidth={menuWidth}
-	bind:offsetHeight={menuHeight}
+	{@attach placeMenu({ anchorX: ayahMenuState.anchorX, anchorY: ayahMenuState.anchorY })}
 	onpointerdown={(e) => e.stopPropagation()}
-	style:left={`${position.left}px`}
-	style:top={`${position.top}px`}
 >
 	<menu class="menu">
 		<li>
@@ -145,7 +112,7 @@
 			visibility 0s linear 120ms;
 	}
 
-	.main[data-placement='below'] {
+	.main:global([data-placement='below']) {
 		transform-origin: center top;
 		transform: scale(0.96) translateY(-4px);
 	}
