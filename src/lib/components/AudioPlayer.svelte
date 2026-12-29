@@ -49,10 +49,12 @@
 						href={resolve(`/quran?page=${currentPage}`)}
 						aria-label="Go to reciting verse"
 					>
-						<span class="arabic surah-name">{currentSurah.nameArabic}</span>
-						<span class="ayah-meta arabic">
-							آية {ayahSubtitle.cur}
-						</span>
+						<div style="display: flex; flex-direction: column; ">
+							<span class="arabic surah-name" style="font-size: 1.2rem;">{currentSurah.nameArabic}</span>
+							<span class="ayah-meta arabic" style="margin: auto; font-size: 0.9rem;">
+								آية {ayahSubtitle.cur}
+							</span>
+						</div>
 					</a>
 				{/if}
 			</div>
@@ -118,7 +120,7 @@
 		background: var(--surface);
 		border-top: 1px solid var(--border);
 		box-shadow: 0 -4px 16px rgb(0 0 0 / 0.06);
-		padding: 1rem 0;
+		padding: 0;
 	}
 
 	.player-info {
@@ -159,6 +161,7 @@
 		align-items: center;
 		justify-content: center;
 		gap: 0.5rem;
+		padding: 1rem 0;
 	}
 
 	.player-extras {

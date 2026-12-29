@@ -97,16 +97,18 @@
 </svelte:head>
 
 <header class="topbar">
-	<div class="juz arabic" dir="rtl">
+	<div class="juz arabic stack" dir="rtl">
 		{#if juzNumber !== undefined}
-			<span>الجزء</span>
-			<span>{toArabicNumeral(juzNumber)}</span>
+			<div style="font-size: 1rem;">
+				<span>الجزء</span>
+				<span>{toArabicNumeral(juzNumber)}</span>
+			</div>
+			<span class="page-badge" style="font-size: 0.8rem; margin: auto;">ص {toArabicNumeral(appState.lastPage)}</span>
 		{/if}
 	</div>
 	<div class="brand arabic" dir="rtl">
 		{#if readingSurah}
-			<span class="arabic">{readingSurah.nameArabic}</span>
-			<span class="page-badge">ص {toArabicNumeral(appState.lastPage)}</span>
+			<span class="arabic larger-font">{readingSurah.nameArabic}</span>
 		{:else}
 			<span class="arabic">القرآن</span>
 		{/if}
@@ -184,6 +186,7 @@
 		font-size: 0.85rem;
 		color: var(--muted);
 		white-space: nowrap;
+		font-size: 1.2rem;
 	}
 
 	.brand {
@@ -219,13 +222,6 @@
 		padding-right: 1rem;
 	}
 
-	.nav-btn {
-		border: unset;
-		background-color: unset;
-		padding: 0;
-		color: var(--muted);
-	}
-
 	main {
 		margin: 0 auto;
 		height: 100dvh;
@@ -234,8 +230,12 @@
 		overflow-y: hidden;
 	}
 
-	.muted {
-		color: var(--muted);
-		font-size: 0.9rem;
+	.larger-font {
+		font-size: 1.2rem;
+	}
+	.stack {
+		display: flex;
+		flex-direction: column;
+		gap: 0;
 	}
 </style>
