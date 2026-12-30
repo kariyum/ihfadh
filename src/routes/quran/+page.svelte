@@ -1,7 +1,7 @@
 <script lang="ts">
 	import QuranPage from '#lib/components/QuranPage.svelte';
 	import { player, quranIndexKeeper } from '#lib/quran/data.js';
-	import { appState, clampPage, PAGE_COUNT, parsePageParam } from '#lib/stores/appState.svelte.js';
+	import { appState, PAGE_COUNT, parsePageParam } from '#lib/stores/appState.svelte.js';
 	import { settings } from '#lib/stores/settings.svelte.js';
 	import { goto } from '$app/navigation';
 	import { asset, resolve } from '$app/paths';
@@ -75,7 +75,11 @@
 		pageElements[targetIndex]?.scrollIntoView({ behavior: 'instant' });
 		const targetPage = targetIndex + 1;
 		if (page.url.searchParams.get('page') !== String(targetPage)) {
-			void goto(resolve(`/quran?page=${targetPage}`), { persistState: true, replaceState: true });
+			void goto(resolve(`/quran?page=${targetPage}`), {
+				state: page.state,
+				persistState: true,
+				replace: true
+			});
 		}
 
 		const unsubscribeRecite = player.onRecite((_previousAyah, nextAyah) => {
@@ -110,7 +114,11 @@
 		let index = pageIndexInView;
 		const oneBasedPage = index + 1;
 		appState.setLastPage(oneBasedPage);
-		goto(resolve(`/quran?page=${oneBasedPage}`), { persistState: true, replaceState: true });
+		void goto(resolve(`/quran?page=${oneBasedPage}`), {
+			state: untrack(() => page.state),
+			persistState: true,
+			replace: true
+		});
 		untrack(() => {
 			fetchAround(index);
 		});
