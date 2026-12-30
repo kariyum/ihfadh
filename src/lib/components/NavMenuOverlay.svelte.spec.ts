@@ -17,13 +17,14 @@ describe('NavMenuOverlay.svelte', () => {
 		vi.restoreAllMocks();
 	});
 
-	it('renders all four destinations and pushes each overlay on click', async () => {
+	it('renders all destinations and replaces state with each overlay on click', async () => {
 		render(NavMenuOverlay, { open: true });
 		await tick();
 
 		await expect.element(page.getByRole('heading', { name: 'القائمة' })).toBeInTheDocument();
 
 		const items = [
+			{ label: 'ابحث', overlay: 'quranSearch' },
 			{ label: 'المقاطع', overlay: 'sections' },
 			{ label: 'المفضلة', overlay: 'favorites' },
 			{ label: 'العلامات المرجعية', overlay: 'bookmarks' },
@@ -34,7 +35,8 @@ describe('NavMenuOverlay.svelte', () => {
 			await page.getByRole('button', { name: item.label }).click();
 			expect(goto).toHaveBeenLastCalledWith('', {
 				state: { overlay: item.overlay },
-				shallow: true
+				shallow: true,
+				replace: true
 			});
 		}
 

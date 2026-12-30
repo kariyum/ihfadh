@@ -1,12 +1,11 @@
 <script lang="ts">
+	import Overlay from '#lib/components/Overlay.svelte';
 	import { quranIndexKeeper } from '#lib/quran/data.ts';
 	import { toArabicNumeral } from '#lib/quran/format.ts';
 	import type { Ayah } from '#lib/quran/types.ts';
 	import { searchIndex } from '#lib/stores/searchIndex.svelte.ts';
-	import { replaceState } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { Trash2, X } from '@lucide/svelte';
-	import { tick } from 'svelte';
+	import { Trash2 } from '@lucide/svelte';
 
 	type SavedAyah = Ayah & {
 		createdAt: number;
@@ -24,52 +23,16 @@
 
 	let { open, title, emptyMessage, removeLabel, items, loaded, onRemove }: Props = $props();
 
-	let overlayEl: HTMLDivElement | undefined = $state();
-
 	const sortedItems = $derived.by(() => [...items].sort((a, b) => b.createdAt - a.createdAt));
 
 	$effect(() => {
 		if (open) {
 			void searchIndex.load();
-			void tick().then(() => overlayEl?.focus());
 		}
 	});
-
-	function close() {
-		if (history.length > 1) {
-			history.back();
-		} else {
-			replaceState('', {} as App.PageState);
-		}
-	}
-
-	function handleKeydown(event: KeyboardEvent) {
-		if (event.key === 'Escape') {
-			event.preventDefault();
-			close();
-		}
-	}
 </script>
 
-<div
-	bind:this={overlayEl}
-	class="saved-overlay fullscreen-overlay"
-	class:open
-	role="dialog"
-	aria-modal="true"
-	aria-hidden={!open}
-	inert={!open}
-	aria-label={title}
-	tabindex="-1"
-	onkeydown={handleKeydown}
->
-	<header class="overlay-header arabic">
-		<h1>{title}</h1>
-		<button type="button" class="close-btn" onclick={close} aria-label="إغلاق {title}">
-			<X size="22" />
-		</button>
-	</header>
-
+<Overlay {open} {title}>
 	<div class="overlay-content">
 		{#if !loaded || (sortedItems.length > 0 && searchIndex.loading && !searchIndex.loaded)}
 			<p class="status muted">جارٍ التحميل...</p>
@@ -117,52 +80,10 @@
 			</ol>
 		{/if}
 	</div>
-</div>
+</Overlay>
 
 <style>
-	.saved-overlay {
-		position: fixed;
-		inset: 0;
-		z-index: 20;
-		display: grid;
-		grid-template-rows: auto 1fr;
-		background: var(--surface);
-		color: var(--text);
-		outline: none;
-	}
-
-	.overlay-header {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.75rem;
-		padding: 0.6rem 1rem;
-		background: var(--surface);
-		border-bottom: 1px solid var(--border);
-	}
-
-	.close-btn {
-		border: none;
-		background: transparent;
-		color: var(--text);
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		padding: 0;
-		border-radius: 50%;
-		flex-shrink: 0;
-	}
-
-	h1 {
-		font-size: 1.2rem;
-		font-weight: 400;
-		line-height: 1.2;
-		margin: 0;
-		transform: translateY(-0.28em);
-	}
-
 	.overlay-content {
-		overflow-y: auto;
 		padding-bottom: 2rem;
 	}
 

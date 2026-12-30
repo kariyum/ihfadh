@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Overlay from '#lib/components/Overlay.svelte';
 	import { surahs } from '#lib/quran/data.js';
 	import { toArabicNumeral } from '#lib/quran/format.js';
 	import { searchSurahs } from '#lib/quran/search.js';
@@ -48,49 +49,28 @@
 	const verseResults = $derived.by(() => {
 		return searchIndex.searchVerses(query, 50);
 	});
-
-	function close() {
-		if (history.length > 1) {
-			history.back();
-		} else {
-			replaceState('', {});
-		}
-	}
-
-	function handleKeydown(event: KeyboardEvent) {
-		if (event.key === 'Escape') {
-			event.preventDefault();
-			close();
-		}
-	}
 </script>
 
-<div
-	class="search-overlay fullscreen-overlay"
-	class:open
-	role="dialog"
-	aria-modal="true"
-	aria-hidden={!open}
-	inert={!open}
-	aria-label="البحث في السور والآيات"
-	tabindex="-1"
-	onkeydown={handleKeydown}
->
-	<div class="input-wrap">
-		<button type="button" class="close-btn" onclick={close} aria-label="إغلاق البحث">
-			<X size="22" />
-		</button>
-		<input
-			bind:this={inputEl}
-			class="search-input"
-			type="search"
-			placeholder="ابحث بجزء من الآية أو اسم السورة..."
-			bind:value={query}
-			aria-label="ابحث بجزء من الآية أو اسم السورة"
-		/>
-	</div>
+<Overlay {open} title="البحث في السور والآيات">
+	{#snippet header(close)}
+		<div>
+			<div class="input-wrap">
+				<button type="button" class="close-btn" onclick={close} aria-label="إغلاق البحث">
+					<X size="22" />
+				</button>
+				<input
+					bind:this={inputEl}
+					class="search-input"
+					type="search"
+					placeholder="ابحث بجزء من الآية أو اسم السورة..."
+					bind:value={query}
+					aria-label="ابحث بجزء من الآية أو اسم السورة"
+				/>
+			</div>
 
-	{@render quickFilters()}
+			{@render quickFilters()}
+		</div>
+	{/snippet}
 
 	<div class="results">
 		{#if searchFilter == 'both' || searchFilter == 'surah'}
@@ -117,7 +97,7 @@
 			{/if}
 		{/if}
 	</div>
-</div>
+</Overlay>
 
 {#snippet quickFilters()}
 	<div class="quick-filters">
@@ -222,16 +202,6 @@
 		}
 	}
 
-	.search-overlay {
-		position: fixed;
-		inset: 0;
-		z-index: 20;
-		display: grid;
-		grid-template-rows: auto auto 1fr;
-		background: var(--surface);
-		color: var(--text);
-	}
-
 	.input-wrap {
 		flex: 1;
 		display: flex;
@@ -256,26 +226,19 @@
 		display: none;
 	}
 
-	.icon-btn,
 	.close-btn {
 		border: none;
 		background: transparent;
-		color: var(--muted);
+		color: var(--text);
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		padding: 0.25rem;
+		padding: 0;
 		border-radius: 50%;
 		flex-shrink: 0;
 	}
 
-	.close-btn {
-		color: var(--text);
-		padding: 0rem;
-	}
-
 	.results {
-		overflow-y: auto;
 		padding-bottom: 2rem;
 	}
 
@@ -293,18 +256,6 @@
 	.muted {
 		color: var(--muted);
 		font-size: 0.85rem;
-	}
-
-	.group-title {
-		margin: 0;
-		padding: 0.6rem 1rem;
-		font-size: 0.85rem;
-		font-weight: 600;
-		direction: rtl;
-		text-align: right;
-		color: var(--muted);
-		background: var(--bg);
-		border-bottom: 1px solid var(--border);
 	}
 
 	.result-list {

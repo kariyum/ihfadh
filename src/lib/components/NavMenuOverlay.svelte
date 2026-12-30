@@ -1,7 +1,14 @@
 <script lang="ts">
-	import { goto, replaceState } from '$app/navigation';
-	import { Bookmark, Layers, Search, Settings, Star, X, type LucideIcon } from '@lucide/svelte';
-	import { tick } from 'svelte';
+	import Overlay from '#lib/components/Overlay.svelte';
+	import { goto } from '$app/navigation';
+	import {
+		Bookmark,
+		Layers,
+		Search,
+		Settings,
+		Star,
+		type LucideIcon
+	} from '@lucide/svelte';
 
 	interface Props {
 		open: boolean;
@@ -23,30 +30,6 @@
 
 	let { open }: Props = $props();
 
-	let overlayEl: HTMLDivElement | undefined = $state();
-
-	$effect(() => {
-		if (open) {
-			void tick().then(() => overlayEl?.focus());
-		}
-	});
-
-	function close() {
-		if (history.length > 1) {
-			history.back();
-		} else {
-			replaceState('', {});
-		}
-	}
-
-	function handleKeydown(event: KeyboardEvent) {
-		if (open && event.key === 'Escape') {
-			event.preventDefault();
-			event.stopPropagation();
-			close();
-		}
-	}
-
 	function openOverlay(overlay: MenuDestination['overlay']) {
 		// eslint-disable-next-line svelte/no-navigation-without-resolve -- shallow routing keeps current URL
 		void goto('', {
@@ -57,27 +40,8 @@
 	}
 </script>
 
-<div
-	bind:this={overlayEl}
-	class="nav-menu-overlay fullscreen-overlay arabic"
-	class:open
-	dir="rtl"
-	role="dialog"
-	aria-modal="true"
-	aria-hidden={!open}
-	inert={!open}
-	aria-labelledby="nav-menu-title"
-	tabindex="-1"
-	onkeydown={handleKeydown}
->
-	<header class="overlay-header">
-		<h1 id="nav-menu-title">القائمة</h1>
-		<button type="button" class="close-btn" onclick={close} aria-label="إغلاق القائمة">
-			<X size="22" />
-		</button>
-	</header>
-
-	<nav class="menu-content" aria-label="القائمة الرئيسية">
+<Overlay {open} title="القائمة">
+	<nav class="arabic" dir="rtl" aria-label="القائمة الرئيسية">
 		<ul class="menu-list">
 			{#each destinations as item (item.overlay)}
 				<li>
@@ -89,54 +53,9 @@
 			{/each}
 		</ul>
 	</nav>
-</div>
+</Overlay>
 
 <style>
-	.nav-menu-overlay {
-		position: fixed;
-		inset: 0;
-		z-index: 20;
-		display: grid;
-		grid-template-rows: auto 1fr;
-		background: var(--bg);
-		color: var(--text);
-		outline: none;
-	}
-
-	.overlay-header {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		padding: 0.6rem 1rem;
-		background: var(--surface);
-		border-bottom: 1px solid var(--border);
-	}
-
-	.close-btn {
-		border: none;
-		background: transparent;
-		color: var(--text);
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		padding: 0;
-		border-radius: 50%;
-		flex-shrink: 0;
-	}
-
-	h1 {
-		font-size: 1.2rem;
-		font-weight: 400;
-		line-height: 1.2;
-		margin: 0;
-		transform: translateY(-0.28em);
-	}
-
-	.menu-content {
-		overflow-y: auto;
-		background-color: var(--surface);
-	}
-
 	.menu-list {
 		list-style: none;
 		margin: 0;

@@ -1,13 +1,13 @@
 <script lang="ts">
 	import { placeMenu } from '#lib/components/menuPlacement.ts';
+	import Overlay from '#lib/components/Overlay.svelte';
 	import { player, quranIndexKeeper } from '#lib/quran/data.ts';
 	import { toArabicNumeral } from '#lib/quran/format.ts';
 	import type { SectionRecord } from '#lib/repositories/index.ts';
 	import { sections } from '#lib/stores/sections.svelte.ts';
-	import { goto, replaceState } from '$app/navigation';
+	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { Play, Trash2, X } from '@lucide/svelte';
-	import { tick } from 'svelte';
+	import { Play, Trash2 } from '@lucide/svelte';
 
 	interface Props {
 		open: boolean;
@@ -15,7 +15,6 @@
 
 	let { open }: Props = $props();
 
-	let overlayEl: HTMLDivElement | undefined = $state();
 	let menuTarget = $state<{ section: SectionRecord; startPage: number } | null>(null);
 	let menuOpen = $state(false);
 	let anchorX = $state(0);
@@ -26,20 +25,10 @@
 	);
 
 	$effect(() => {
-		if (open) {
-			void tick().then(() => overlayEl?.focus());
-		} else {
+		if (!open) {
 			closeMenu();
 		}
 	});
-
-	function close() {
-		if (history.length > 1) {
-			history.back();
-		} else {
-			replaceState('', {} as App.PageState);
-		}
-	}
 
 	function openMenu(section: SectionRecord, startPage: number, clientX: number, clientY: number) {
 		menuTarget = { section, startPage };
@@ -57,21 +46,17 @@
 		openMenu(section, startPage, event.clientX, event.clientY);
 	}
 
-	function handleOverlayPointerDown(event: PointerEvent) {
+	function handleWindowPointerDown(event: PointerEvent) {
 		if (!menuOpen) return;
 		if (event.target instanceof Element && event.target.closest('[data-section-menu]')) return;
 		closeMenu();
 	}
 
-	function handleKeydown(event: KeyboardEvent) {
-		if (open && event.key === 'Escape') {
+	function handleWindowKeydownCapture(event: KeyboardEvent) {
+		if (open && menuOpen && event.key === 'Escape') {
 			event.preventDefault();
 			event.stopPropagation();
-			if (menuOpen) {
-				closeMenu();
-			} else {
-				close();
-			}
+			closeMenu();
 		}
 	}
 
@@ -123,27 +108,14 @@
 	}
 </script>
 
-<div
-	bind:this={overlayEl}
-	class="sections-overlay fullscreen-overlay"
-	class:open
-	role="dialog"
-	aria-modal="true"
-	aria-hidden={!open}
-	inert={!open}
-	aria-label="المقاطع"
-	tabindex="-1"
-	onkeydown={handleKeydown}
-	onpointerdown={handleOverlayPointerDown}
->
-	<header class="overlay-header arabic">
-		<h1>المقاطع</h1>
-		<button type="button" class="close-btn" onclick={close} aria-label="إغلاق المقاطع">
-			<X size="22" />
-		</button>
-	</header>
+<svelte:window
+	onkeydowncapture={handleWindowKeydownCapture}
+	onpointerdown={handleWindowPointerDown}
+	onscrollcapture={() => menuOpen && closeMenu()}
+/>
 
-	<div class="overlay-content" onscroll={() => menuOpen && closeMenu()}>
+<Overlay {open} title="المقاطع">
+	<div class="overlay-content">
 		{#if !sections.loaded}
 			<p class="status muted">جارٍ التحميل...</p>
 		{:else if sortedItems.length === 0}
@@ -203,52 +175,10 @@
 			</li>
 		</menu>
 	</div>
-</div>
+</Overlay>
 
 <style>
-	.sections-overlay {
-		position: fixed;
-		inset: 0;
-		z-index: 20;
-		display: grid;
-		grid-template-rows: auto 1fr;
-		background: var(--surface);
-		color: var(--text);
-		outline: none;
-	}
-
-	.overlay-header {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-		padding: 0.6rem 1rem;
-		background: var(--surface);
-		border-bottom: 1px solid var(--border);
-		justify-content: space-between;
-	}
-
-	.close-btn {
-		border: none;
-		background: transparent;
-		color: var(--text);
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		padding: 0;
-		border-radius: 50%;
-		flex-shrink: 0;
-	}
-
-	h1 {
-		font-size: 1.2rem;
-		font-weight: 400;
-		line-height: 1.2;
-		margin: 0;
-		transform: translateY(-0.28em);
-	}
-
 	.overlay-content {
-		overflow-y: auto;
 		padding-bottom: 2rem;
 	}
 

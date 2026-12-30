@@ -1,9 +1,8 @@
 <script lang="ts">
+	import Overlay from '#lib/components/Overlay.svelte';
 	import { reciters } from '#lib/quran/reciters.js';
 	import { settings, type Theme } from '#lib/stores/settings.svelte.js';
-	import { replaceState } from '$app/navigation';
-	import { X, SunMoon, Sun, Moon, type LucideIcon } from '@lucide/svelte';
-	import { tick } from 'svelte';
+	import { Moon, Sun, SunMoon, type LucideIcon } from '@lucide/svelte';
 
 	interface Props {
 		open: boolean;
@@ -11,57 +10,15 @@
 
 	let { open }: Props = $props();
 
-	let overlayEl: HTMLDivElement | undefined = $state();
-
 	const themes: { id: Theme; label: string; icon: LucideIcon }[] = [
 		{ id: 'system', label: 'النظام', icon: SunMoon },
 		{ id: 'dark', label: 'داكن', icon: Moon },
 		{ id: 'light', label: 'فاتح', icon: Sun }
 	];
-
-	$effect(() => {
-		if (open) {
-			void tick().then(() => overlayEl?.focus());
-		}
-	});
-
-	function close() {
-		if (history.length > 1) {
-			history.back();
-		} else {
-			replaceState('', {});
-		}
-	}
-
-	function handleKeydown(event: KeyboardEvent) {
-		if (event.key === 'Escape') {
-			event.preventDefault();
-			close();
-		}
-	}
 </script>
 
-<div
-	bind:this={overlayEl}
-	class="settings-overlay fullscreen-overlay"
-	class:open
-	dir="rtl"
-	role="dialog"
-	aria-modal="true"
-	aria-hidden={!open}
-	inert={!open}
-	aria-labelledby="settings-title"
-	tabindex="-1"
-	onkeydown={handleKeydown}
->
-	<header class="overlay-header arabic">
-		<h1 id="settings-title">الإعدادات</h1>
-		<button type="button" class="close-btn" onclick={close} aria-label="إغلاق الإعدادات">
-			<X size="22" />
-		</button>
-	</header>
-
-	<div class="settings-content">
+<Overlay {open} title="الإعدادات">
+	<div class="settings-content" dir="rtl">
 		<section>
 			<h2 class="arabic">المظهر</h2>
 			<div class="theme-options" role="radiogroup" aria-label="المظهر">
@@ -123,51 +80,12 @@
 			</div>
 		</section>
 	</div>
-</div>
+</Overlay>
 
 <style>
-	.settings-overlay {
-		position: fixed;
-		inset: 0;
-		z-index: 20;
-		display: grid;
-		grid-template-rows: auto 1fr;
-		background: var(--bg);
-		color: var(--text);
-		outline: none;
-	}
-
-	.overlay-header {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		padding: 0.6rem 1rem;
-		background: var(--surface);
-		border-bottom: 1px solid var(--border);
-	}
-
-	.close-btn {
-		border: none;
-		background: transparent;
-		color: var(--text);
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		padding: 0;
-		border-radius: 50%;
-		flex-shrink: 0;
-	}
-
-	h1 {
-		font-size: 1.2rem;
-		font-weight: 400;
-		line-height: 1.2;
-		margin: 0;
-		transform: translateY(-0.28em);
-	}
-
 	.settings-content {
-		overflow-y: auto;
+		background: var(--bg);
+		min-height: 100%;
 		padding: 1.25rem 1rem 3rem;
 	}
 
@@ -250,10 +168,5 @@
 	.option.selected {
 		border-color: var(--accent);
 		background: var(--accent-soft);
-	}
-
-	.muted {
-		color: var(--muted);
-		font-size: 0.9rem;
 	}
 </style>
